@@ -89,7 +89,7 @@ export default function ProductsCreate(props: IProps) {
       });
 
       notification.success({
-        message: "Create product success",
+        message: "Tạo sản phẩm thành công",
       });
 
       form.resetFields();
@@ -98,7 +98,7 @@ export default function ProductsCreate(props: IProps) {
       reload();
     } catch (err: any) {
       notification.error({
-        message: "Create product failed",
+        message: "Không thể tạo sản phẩm",
         description: err?.message,
       });
     } finally {
@@ -108,7 +108,7 @@ export default function ProductsCreate(props: IProps) {
 
   return (
     <Modal
-      title="Create Product"
+      title="Tạo sản phẩm"
       open={open}
       onCancel={() => {
         form.resetFields();
@@ -119,12 +119,12 @@ export default function ProductsCreate(props: IProps) {
     >
       <Form form={form} layout="vertical" onFinish={onFinish}>
         <Form.Item
-          label="Name"
+          label="Tên sản phẩm"
           name="name"
           rules={[
             {
               required: true,
-              message: "Please input product name",
+              message: "Vui lòng nhập tên sản phẩm",
             },
           ]}
         >
@@ -132,12 +132,12 @@ export default function ProductsCreate(props: IProps) {
         </Form.Item>
 
         <Form.Item
-          label="Slug"
+          label="Đường dẫn"
           name="slug"
           rules={[
             {
               required: true,
-              message: "Please input slug",
+              message: "Vui lòng nhập đường dẫn",
             },
           ]}
         >
@@ -145,17 +145,17 @@ export default function ProductsCreate(props: IProps) {
         </Form.Item>
 
         <Form.Item
-          label="Category"
+          label="Danh mục"
           name="category_id"
           rules={[
             {
               required: true,
-              message: "Please select category",
+              message: "Vui lòng chọn danh mục",
             },
           ]}
         >
           <Select
-            placeholder="Select category"
+            placeholder="Chọn danh mục"
             options={categories.map((item) => ({
               value: item._id,
               label: item.name,
@@ -164,12 +164,12 @@ export default function ProductsCreate(props: IProps) {
         </Form.Item>
 
         <Form.Item
-          label="Base_price"
+          label="Giá bán"
           name="base_price"
           rules={[
             {
               required: true,
-              message: "Please add base_price",
+              message: "Vui lòng nhập giá bán",
             },
           ]}
         >
@@ -185,32 +185,32 @@ export default function ProductsCreate(props: IProps) {
           />
         </Form.Item>
 
-        <Form.Item label="Status" name="status">
+        <Form.Item label="Trạng thái" name="status">
           <Select
             options={[
               {
                 value: "DRAFT",
-                label: "DRAFT",
+                label: "Bản nháp",
               },
               {
                 value: "ACTIVE",
-                label: "ACTIVE",
+                label: "Đang kinh doanh",
               },
               {
                 value: "INACTIVE",
-                label: "INACTIVE",
+                label: "Ngừng kinh doanh",
               },
             ]}
           />
         </Form.Item>
 
-        <Form.Item label="Description" name="description">
+        <Form.Item label="Mô tả" name="description">
           <Input.TextArea rows={4} />
         </Form.Item>
 
         <Form.Item>
           <Button type="primary" htmlType="submit" loading={loading} block>
-            Create Product
+            Tạo sản phẩm
           </Button>
         </Form.Item>
       </Form>

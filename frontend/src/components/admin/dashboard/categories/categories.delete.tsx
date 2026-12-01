@@ -28,14 +28,14 @@ const CategoryDelete = ({ open, setOpen, reloadTable, dataDelete }: IProps) => {
 
     if (!token) {
       notification.error({
-        message: "Missing token",
+        message: "Thiếu thông tin đăng nhập",
       });
       return;
     }
 
     if (!dataDelete?._id) {
       notification.error({
-        message: "Missing category",
+        message: "Thiếu thông tin danh mục",
       });
       return;
     }
@@ -52,16 +52,16 @@ const CategoryDelete = ({ open, setOpen, reloadTable, dataDelete }: IProps) => {
       });
 
       notification.success({
-        message: "Delete success",
-        description: `Category ${dataDelete.name} has been deleted`,
+        message: "Đã xóa danh mục",
+        description: `Danh mục ${dataDelete.name} đã được xóa.`,
       });
 
       setOpen(false);
       reloadTable?.();
     } catch (err: any) {
       notification.error({
-        message: "Delete failed",
-        description: err?.message || "Cannot delete category",
+        message: "Không thể xóa danh mục",
+        description: err?.message || "Vui lòng thử lại.",
       });
     } finally {
       setLoading(false);
@@ -70,20 +70,19 @@ const CategoryDelete = ({ open, setOpen, reloadTable, dataDelete }: IProps) => {
 
   return (
     <Modal
-      title="Delete Category"
+      title="Xóa danh mục"
       open={open}
       onCancel={() => setOpen(false)}
       footer={null}
       destroyOnClose
     >
       <div style={{ marginBottom: 16 }}>
-        Are you sure you want to delete category:
-        <b> {dataDelete?.name}</b>?
+        Bạn có chắc muốn xóa danh mục <b>{dataDelete?.name}</b> không?
       </div>
 
       <div style={{ display: "flex", gap: 10 }}>
         <Button onClick={() => setOpen(false)} style={{ flex: 1 }}>
-          Cancel
+          Hủy
         </Button>
 
         <Button
@@ -93,7 +92,7 @@ const CategoryDelete = ({ open, setOpen, reloadTable, dataDelete }: IProps) => {
           onClick={handleDelete}
           style={{ flex: 1 }}
         >
-          Delete
+          Xóa
         </Button>
       </div>
     </Modal>

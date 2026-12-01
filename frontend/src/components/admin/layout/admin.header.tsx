@@ -7,9 +7,9 @@ import {
   DownOutlined,
 } from "@ant-design/icons";
 import { Button, Layout, Dropdown, Space } from "antd";
-import { useContext } from "react";
 import { signOut, useSession } from "next-auth/react";
 import type { MenuProps } from "antd";
+import Link from "next/link";
 import "../../../static/css/admin/admin.header.css";
 
 const AdminHeader = () => {
@@ -27,7 +27,7 @@ const AdminHeader = () => {
   const items: MenuProps["items"] = [
     {
       key: "settings",
-      label: "Settings",
+      label: <Link href="/dashboard/settings">Cài đặt</Link>,
     },
     {
       type: "divider",
@@ -52,7 +52,7 @@ const AdminHeader = () => {
         <a className="admin-header__user" onClick={(e) => e.preventDefault()}>
           <Space>
             <span className="admin-header__username">
-              Welcome {session?.user?.username || "Admin"}
+              Xin chào, {session?.user?.username || "Quản trị viên"}
             </span>
             <DownOutlined />
           </Space>

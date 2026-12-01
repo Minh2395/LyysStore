@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import "../../../static/css/users/users.content.home.css";
 import Link from "next/link";
+import { WishlistToggleButton } from "./users.content.wishlist";
 
 interface Product {
   _id: string;
@@ -125,11 +126,11 @@ export default function UsersContent() {
 
         <div className="product-carousel">
           {products.slice(0, 5).map((product) => (
-            <Link
-              key={product._id}
-              href={`/products/${product._id}`}
-              className="product-card"
-            >
+            <article key={product._id} className="product-card">
+              <Link
+                href={`/products/${product._id}`}
+                className="product-card__image-link"
+              >
               <img
                 src={
                   product.image
@@ -138,11 +139,17 @@ export default function UsersContent() {
                 }
                 alt={product.name}
               />
-
-              <h3>{product.name}</h3>
-
-              <strong>{product.base_price.toLocaleString("vi-VN")}₫</strong>
-            </Link>
+              </Link>
+              <div className="product-card__details">
+                <div className="product-card__name-row">
+                  <Link href={`/products/${product._id}`} className="product-card__name-link">
+                    <h3>{product.name}</h3>
+                  </Link>
+                  <WishlistToggleButton product={product} />
+                </div>
+                <strong>{product.base_price.toLocaleString("vi-VN")}₫</strong>
+              </div>
+            </article>
           ))}
         </div>
       </section>
@@ -160,11 +167,11 @@ export default function UsersContent() {
 
         <div className="product-carousel">
           {displayProducts.map((product) => (
-            <Link
-              key={product._id}
-              href={`/products/${product._id}`}
-              className="product-card"
-            >
+            <article key={product._id} className="product-card">
+              <Link
+                href={`/products/${product._id}`}
+                className="product-card__image-link"
+              >
               <img
                 src={
                   product.image
@@ -173,10 +180,17 @@ export default function UsersContent() {
                 }
                 alt={product.name}
               />
-
-              <h3>{product.name}</h3>
-              <strong>{product.base_price.toLocaleString("vi-VN")}₫</strong>
-            </Link>
+              </Link>
+              <div className="product-card__details">
+                <div className="product-card__name-row">
+                  <Link href={`/products/${product._id}`} className="product-card__name-link">
+                    <h3>{product.name}</h3>
+                  </Link>
+                  <WishlistToggleButton product={product} />
+                </div>
+                <strong>{product.base_price.toLocaleString("vi-VN")}₫</strong>
+              </div>
+            </article>
           ))}
         </div>
       </section>

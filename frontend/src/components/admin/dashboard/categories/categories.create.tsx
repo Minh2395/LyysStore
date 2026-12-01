@@ -78,7 +78,7 @@ export default function CategoriesCreate(props: IProps) {
       });
 
       notification.success({
-        message: "Create category success",
+        message: "Tạo danh mục thành công",
       });
 
       form.resetFields();
@@ -86,7 +86,7 @@ export default function CategoriesCreate(props: IProps) {
       reload();
     } catch (err: any) {
       notification.error({
-        message: "Create category failed",
+        message: "Không thể tạo danh mục",
         description: err?.message,
       });
     } finally {
@@ -96,7 +96,7 @@ export default function CategoriesCreate(props: IProps) {
 
   return (
     <Modal
-      title={parentId ? "Create Child Category" : "Create Parent Category"}
+      title={parentId ? "Tạo danh mục con" : "Tạo danh mục cấp cao"}
       open={open}
       onCancel={() => {
         form.resetFields();
@@ -107,12 +107,12 @@ export default function CategoriesCreate(props: IProps) {
     >
       <Form form={form} layout="vertical" onFinish={onFinish}>
         <Form.Item
-          label="ID"
+          label="Mã danh mục"
           name="id"
           rules={[
             {
               required: true,
-              message: "Please input id",
+              message: "Vui lòng nhập mã danh mục",
             },
           ]}
         >
@@ -120,12 +120,12 @@ export default function CategoriesCreate(props: IProps) {
         </Form.Item>
 
         <Form.Item
-          label="Name"
+          label="Tên danh mục"
           name="name"
           rules={[
             {
               required: true,
-              message: "Please input name",
+              message: "Vui lòng nhập tên danh mục",
             },
           ]}
         >
@@ -133,29 +133,29 @@ export default function CategoriesCreate(props: IProps) {
         </Form.Item>
 
         <Form.Item
-          label="Slug"
+          label="Đường dẫn"
           name="slug"
           rules={[
             {
               required: true,
-              message: "Please input slug",
+              message: "Vui lòng nhập đường dẫn",
             },
           ]}
         >
           <Input />
         </Form.Item>
 
-        <Form.Item label="Sort Order" name="sort_order">
+        <Form.Item label="Thứ tự sắp xếp" name="sort_order">
           <InputNumber style={{ width: "100%" }} min={0} />
         </Form.Item>
 
-        <Form.Item label="Active" name="is_active" valuePropName="checked">
+        <Form.Item label="Đang hoạt động" name="is_active" valuePropName="checked">
           <Switch />
         </Form.Item>
 
         <Form.Item>
           <Button type="primary" htmlType="submit" loading={loading} block>
-            Create Category
+            Tạo danh mục
           </Button>
         </Form.Item>
       </Form>

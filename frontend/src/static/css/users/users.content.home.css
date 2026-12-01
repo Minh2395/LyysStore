@@ -99,6 +99,7 @@
 }
 
 .product-card {
+  position: relative;
   background: #fff;
   border-radius: 18px;
   overflow: hidden;
@@ -121,8 +122,33 @@
   background: #f7f7f7;
 }
 
+.product-card__image-link {
+  display: block;
+  color: inherit;
+}
+
+.product-card__details {
+  min-width: 0;
+}
+
+.product-card__name-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 0 12px;
+}
+
+.product-card__name-link {
+  min-width: 0;
+  flex: 1;
+  color: inherit;
+  text-decoration: none;
+}
+
 .product-card h3 {
-  padding: 15px 15px 8px;
+  margin: 0;
+  padding: 15px 0 8px;
+  flex: 1;
   font-size: 17px;
   font-weight: 600;
   min-height: 55px;

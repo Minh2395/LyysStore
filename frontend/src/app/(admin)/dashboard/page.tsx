@@ -1,11 +1,8 @@
-import AdminCard from "@/components/admin/dashboard/admin.card";
+import AdminDashboardOverview from "@/components/admin/dashboard/admin.dashboard.overview";
+import "@/static/css/admin/admin.analytics.css";
 
 const DashboardPage = () => {
-  return (
-    <div>
-      <AdminCard />
-    </div>
-  );
+  return <AdminDashboardOverview />;
 };
 
 export default DashboardPage;

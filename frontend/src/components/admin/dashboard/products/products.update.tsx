@@ -97,7 +97,7 @@ const ProductsUpdate = ({ open, setOpen, reloadTable, dataUpdate }: IProps) => {
 
     if (!token || !dataUpdate?._id) {
       notification.error({
-        message: "Missing data",
+        message: "Thiếu thông tin sản phẩm",
       });
       return;
     }
@@ -122,8 +122,8 @@ const ProductsUpdate = ({ open, setOpen, reloadTable, dataUpdate }: IProps) => {
       });
 
       notification.success({
-        message: "Update success",
-        description: `Product ${name} updated successfully`,
+        message: "Cập nhật thành công",
+        description: `Đã cập nhật sản phẩm ${name}`,
       });
 
       setOpen(false);
@@ -131,8 +131,8 @@ const ProductsUpdate = ({ open, setOpen, reloadTable, dataUpdate }: IProps) => {
       reloadTable?.();
     } catch (err: any) {
       notification.error({
-        message: "Update failed",
-        description: err?.message || "Cannot update product",
+        message: "Không thể cập nhật sản phẩm",
+        description: err?.message || "Vui lòng thử lại.",
       });
     } finally {
       setLoading(false);
@@ -141,7 +141,7 @@ const ProductsUpdate = ({ open, setOpen, reloadTable, dataUpdate }: IProps) => {
 
   return (
     <Modal
-      title="Update Product"
+      title="Cập nhật sản phẩm"
       open={open}
       onCancel={() => setOpen(false)}
       footer={null}
@@ -158,18 +158,18 @@ const ProductsUpdate = ({ open, setOpen, reloadTable, dataUpdate }: IProps) => {
         <Input
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Product name"
+          placeholder="Tên sản phẩm"
         />
 
         <Input
           value={slug}
           onChange={(e) => setSlug(e.target.value)}
-          placeholder="Slug"
+          placeholder="Đường dẫn"
         />
 
         <Select
           value={categoryId}
-          placeholder="Select category"
+          placeholder="Chọn danh mục"
           options={categories.map((item) => ({
             value: item._id,
             label: item.name,
@@ -194,15 +194,15 @@ const ProductsUpdate = ({ open, setOpen, reloadTable, dataUpdate }: IProps) => {
           options={[
             {
               value: "DRAFT",
-              label: "DRAFT",
+              label: "Bản nháp",
             },
             {
               value: "ACTIVE",
-              label: "ACTIVE",
+              label: "Đang kinh doanh",
             },
             {
               value: "INACTIVE",
-              label: "INACTIVE",
+              label: "Ngừng kinh doanh",
             },
           ]}
         />
@@ -211,7 +211,7 @@ const ProductsUpdate = ({ open, setOpen, reloadTable, dataUpdate }: IProps) => {
           rows={4}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          placeholder="Description"
+          placeholder="Mô tả"
         />
       </div>
 
@@ -223,7 +223,7 @@ const ProductsUpdate = ({ open, setOpen, reloadTable, dataUpdate }: IProps) => {
         }}
       >
         <Button onClick={() => setOpen(false)} style={{ flex: 1 }}>
-          Cancel
+          Hủy
         </Button>
 
         <Button
@@ -232,7 +232,7 @@ const ProductsUpdate = ({ open, setOpen, reloadTable, dataUpdate }: IProps) => {
           onClick={handleUpdate}
           style={{ flex: 1 }}
         >
-          Update
+          Cập nhật
         </Button>
       </div>
     </Modal>

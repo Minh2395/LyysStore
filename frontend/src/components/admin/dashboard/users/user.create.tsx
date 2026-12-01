@@ -31,7 +31,7 @@ const UserCreate = ({ open, setOpen, reloadTable }: IUserCreateProps) => {
     const token = getToken();
     if (!token) {
       notification.error({
-        message: "Missing token",
+        message: "Thiếu thông tin đăng nhập",
       });
       return;
     }
@@ -51,7 +51,7 @@ const UserCreate = ({ open, setOpen, reloadTable }: IUserCreateProps) => {
       });
 
       notification.success({
-        message: "Create user successfully",
+        message: "Tạo người dùng thành công",
       });
 
       setOpen(false);
@@ -59,7 +59,7 @@ const UserCreate = ({ open, setOpen, reloadTable }: IUserCreateProps) => {
       reloadTable();
     } catch (err: any) {
       notification.error({
-        message: "Create failed",
+        message: "Không thể tạo người dùng",
         description: err?.message,
       });
     } finally {
@@ -69,7 +69,7 @@ const UserCreate = ({ open, setOpen, reloadTable }: IUserCreateProps) => {
 
   return (
     <Modal
-      title="Create User"
+      title="Tạo người dùng"
       open={open}
       onCancel={() => setOpen(false)}
       footer={null}
@@ -77,50 +77,50 @@ const UserCreate = ({ open, setOpen, reloadTable }: IUserCreateProps) => {
     >
       <Form layout="vertical" form={form} onFinish={handleCreate}>
         <Form.Item
-          label="Name"
+          label="Họ và tên"
           name="name"
-          rules={[{ required: true, message: "Name is required" }]}
+          rules={[{ required: true, message: "Vui lòng nhập họ và tên" }]}
         >
-          <Input placeholder="Enter name" />
+          <Input placeholder="Nhập họ và tên" />
         </Form.Item>
 
         <Form.Item
-          label="Email"
+          label="Địa chỉ email"
           name="email"
           rules={[
             { required: true },
-            { type: "email", message: "Invalid email" },
+            { type: "email", message: "Địa chỉ email không hợp lệ" },
           ]}
         >
-          <Input placeholder="Enter email" />
+          <Input placeholder="Nhập email" />
         </Form.Item>
 
-        <Form.Item label="Phone" name="phone">
-          <Input placeholder="Enter phone" />
+        <Form.Item label="Số điện thoại" name="phone">
+          <Input placeholder="Nhập số điện thoại" />
         </Form.Item>
 
         <Form.Item
-          label="Password"
+          label="Mật khẩu"
           name="password"
-          rules={[{ required: true, message: "Password is required" }]}
+          rules={[{ required: true, message: "Vui lòng nhập mật khẩu" }]}
         >
-          <Input.Password placeholder="Enter password" />
+          <Input.Password placeholder="Nhập mật khẩu" />
         </Form.Item>
 
         {/* FIX ROLE (SELECT thay vì INPUT) */}
-        <Form.Item label="Role" name="role" initialValue="user">
+        <Form.Item label="Vai trò" name="role" initialValue="user">
           <Select
             options={[
-              { value: "USER", label: "User" },
-              { value: "ADMIN", label: "Admin" },
-              { value: "STAFF", label: "Staff" },
+              { value: "USER", label: "Khách hàng" },
+              { value: "ADMIN", label: "Quản trị viên" },
+              { value: "STAFF", label: "Nhân viên" },
             ]}
           />
         </Form.Item>
 
         <Form.Item>
           <Button type="primary" htmlType="submit" loading={loading} block>
-            Create
+            Tạo người dùng
           </Button>
         </Form.Item>
       </Form>

@@ -52,7 +52,7 @@ const UserUpdate = ({ open, setOpen, reloadTable, dataUpdate }: IProps) => {
     const accessToken = getToken();
     if (!accessToken) {
       notification.error({
-        message: "Missing token",
+        message: "Thiếu thông tin đăng nhập",
       });
       return;
     }
@@ -76,7 +76,7 @@ const UserUpdate = ({ open, setOpen, reloadTable, dataUpdate }: IProps) => {
       });
 
       notification.success({
-        message: "Update success",
+        message: "Cập nhật người dùng thành công",
       });
 
       setOpen(false);
@@ -84,7 +84,7 @@ const UserUpdate = ({ open, setOpen, reloadTable, dataUpdate }: IProps) => {
       reloadTable?.();
     } catch (err: any) {
       notification.error({
-        message: "Update failed",
+        message: "Không thể cập nhật người dùng",
         description: err?.message,
       });
     } finally {
@@ -94,7 +94,7 @@ const UserUpdate = ({ open, setOpen, reloadTable, dataUpdate }: IProps) => {
 
   return (
     <Modal
-      title="Update User"
+      title="Cập nhật người dùng"
       open={open}
       onCancel={() => setOpen(false)}
       footer={null}
@@ -105,25 +105,25 @@ const UserUpdate = ({ open, setOpen, reloadTable, dataUpdate }: IProps) => {
           <Input />
         </Form.Item>
 
-        <Form.Item label="Name" name="name" rules={[{ required: true }]}>
+        <Form.Item label="Họ và tên" name="name" rules={[{ required: true }]}>
           <Input />
         </Form.Item>
 
         <Form.Item
-          label="Email"
+          label="Địa chỉ email"
           name="email"
           rules={[{ required: true }, { type: "email" }]}
         >
           <Input />
         </Form.Item>
 
-        <Form.Item label="Phone" name="phone">
+        <Form.Item         label="Số điện thoại" name="phone">
           <Input />
         </Form.Item>
 
         <Form.Item>
           <Button type="primary" htmlType="submit" loading={loading} block>
-            Update
+            Cập nhật
           </Button>
         </Form.Item>
       </Form>
