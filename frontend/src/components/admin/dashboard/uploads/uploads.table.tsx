@@ -1,347 +1,209 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Button,
-  Card,
-  Col,
-  Flex,
   Image,
-  Input,
-  Row,
   Select,
   Space,
   Table,
-  Tree,
   Typography,
-  Modal,
+  Upload,
+  notification,
 } from "antd";
-import {
-  FolderOpenOutlined,
-  FolderOutlined,
-  ReloadOutlined,
-  SearchOutlined,
-  UploadOutlined,
-  EyeOutlined,
-  EditOutlined,
-  DeleteOutlined,
-  FileImageOutlined,
-} from "@ant-design/icons";
-import { ColumnsType } from "antd/es/table/interface";
-
-const { Title } = Typography;
+import type { UploadFile } from "antd";
+import { UploadOutlined } from "@ant-design/icons";
+import { useSession } from "next-auth/react";
+import { sendRequest, sendRequestFile } from "@/utils/api";
 
 interface IUpload {
   _id: string;
-  name: string;
   url: string;
   type: string;
-  size: string;
-  entity: string;
-  product: string;
-  uploadedBy: string;
+  size: number;
+  entity_type: string;
+  entity_id: string;
   createdAt: string;
 }
 
-const UploadTable = () => {
-  const [loading] = useState(false);
+interface LinkedEntity {
+  _id: string;
+  name: string;
+  slug?: string;
+}
 
-  const [current, setCurrent] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
-  const [total] = useState(0);
+interface ManagedPage extends LinkedEntity {
+  banner_url?: string;
+}
 
-  const [search, setSearch] = useState("");
+const backend = process.env.NEXT_PUBLIC_BACKEND_URL;
+const authHeaders = (token: string) => ({ Authorization: `Bearer ${token}` });
 
-  const [entity, setEntity] = useState<string>();
+export default function UploadTable() {
+  const { data: session } = useSession();
+  const [uploads, setUploads] = useState<IUpload[]>([]);
+  const [products, setProducts] = useState<LinkedEntity[]>([]);
+  const [pages, setPages] = useState<ManagedPage[]>([]);
+  const [entityType, setEntityType] = useState<"PRODUCT" | "PAGE">("PRODUCT");
+  const [entityId, setEntityId] = useState<string>();
+  const [fileList, setFileList] = useState<UploadFile[]>([]);
+  const [loading, setLoading] = useState(false);
 
-  const [product, setProduct] = useState<string>();
+  const loadData = useCallback(async () => {
+    if (!session?.access_token) return;
+    setLoading(true);
+    try {
+      const headers = authHeaders(session.access_token);
+      const [uploadResponse, productResponse, pageResponse] = await Promise.all([
+        sendRequest<{ data: IUpload[] }>({ url: `${backend}/api/v1/uploads`, method: "GET", headers }),
+        sendRequest<{ data: LinkedEntity[] }>({ url: `${backend}/api/v1/products`, method: "GET", headers }),
+        sendRequest<{ data: ManagedPage[] }>({ url: `${backend}/api/v1/pages`, method: "GET", headers }),
+      ]);
+      setUploads(uploadResponse.data);
+      setProducts(productResponse.data);
+      setPages(pageResponse.data);
+    } catch (error) {
+      notification.error({
+        message: "Could not load media",
+        description: error instanceof Error ? error.message : "Request failed",
+      });
+    } finally {
+      setLoading(false);
+    }
+  }, [session?.access_token]);
 
-  const [openUpload, setOpenUpload] = useState(false);
+  useEffect(() => {
+    void loadData();
+  }, [loadData]);
 
-  const [openPreview, setOpenPreview] = useState(false);
+  const uploadSelected = async () => {
+    if (!session?.access_token) return;
+    if (!entityId) {
+      notification.warning({ message: "Select a product or page first" });
+      return;
+    }
+    const files = fileList
+      .map((item) => item.originFileObj)
+      .filter((file): file is NonNullable<typeof file> => Boolean(file));
+    if (!files.length) {
+      notification.warning({ message: "Choose an image file or folder first" });
+      return;
+    }
+    const body = new FormData();
+    files.forEach((file) => body.append("files", file));
+    body.append("entity_type", entityType);
+    body.append("entity_id", entityId);
+    setLoading(true);
+    try {
+      const response = await sendRequestFile<{ data: IUpload[] }>({
+        url: `${backend}/api/v1/uploads/files`,
+        method: "POST",
+        body,
+        headers: authHeaders(session.access_token),
+      });
+      if (entityType === "PAGE" && response.data[0]) {
+        await sendRequest({
+          url: `${backend}/api/v1/pages/${entityId}`,
+          method: "PATCH",
+          headers: authHeaders(session.access_token),
+          body: { banner_url: response.data[0].url },
+        });
+      }
+      setFileList([]);
+      notification.success({ message: `Uploaded ${response.data.length} image(s)` });
+      await loadData();
+    } catch (error) {
+      notification.error({
+        message: "Upload failed",
+        description: error instanceof Error ? error.message : "Request failed",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
-  const [previewImage, setPreviewImage] = useState("");
-
-  const [uploads] = useState<IUpload[]>([]);
-
-  const treeData = [
-    {
-      title: "uploads",
-      key: "uploads",
-      icon: <FolderOpenOutlined />,
-      children: [
-        {
-          title: "products",
-          key: "products",
-          icon: <FolderOutlined />,
-        },
-        {
-          title: "users",
-          key: "users",
-          icon: <FolderOutlined />,
-        },
-        {
-          title: "banners",
-          key: "banners",
-          icon: <FolderOutlined />,
-        },
-      ],
-    },
-  ];
-
-  const columns: ColumnsType<IUpload> = [
+  const entities = entityType === "PRODUCT" ? products : pages;
+  const columns = [
     {
       title: "Preview",
-      width: 90,
-      render: (_: any, record: IUpload) => (
-        <Image
-          width={60}
-          height={60}
-          src={`${process.env.NEXT_PUBLIC_BACKEND_URL}${record.url}`}
-          style={{
-            objectFit: "cover",
-            borderRadius: 8,
-          }}
-          preview={false}
-        />
+      render: (_: unknown, record: IUpload) => (
+        <Image width={56} height={56} src={`${backend}${record.url}`} alt="" style={{ objectFit: "cover" }} />
       ),
     },
-    {
-      title: "ID",
-      dataIndex: "id",
-      width: 120,
-    },
-    {
-      title: "URL",
-      dataIndex: "url",
-      ellipsis: true,
-    },
-    {
-      title: "Type",
-      dataIndex: "type",
-      width: 120,
-    },
-    {
-      title: "Size",
-      dataIndex: "size",
-      width: 120,
-      render: (size: number) => `${(size / 1024).toFixed(2)} KB`,
-    },
-    {
-      title: "Entity",
-      dataIndex: "entity_type",
-      width: 140,
-    },
-    {
-      title: "Entity ID",
-      dataIndex: "entity_id",
-      width: 260,
-      render: (value: any) =>
-        typeof value === "string" ? value : (value?._id ?? value),
-    },
-    {
-      title: "Uploaded By",
-      dataIndex: "uploaded_by",
-      width: 260,
-      render: (value: any) =>
-        typeof value === "string" ? value : (value?._id ?? value),
-    },
-    {
-      title: "Action",
-      width: 180,
-      fixed: "right",
-      render: (_: any, record: IUpload) => (
-        <Space>
-          <Button
-            type="link"
-            onClick={() => {
-              setPreviewImage(
-                `${process.env.NEXT_PUBLIC_BACKEND_URL}${record.url}`,
-              );
-              setOpenPreview(true);
-            }}
-          >
-            View
-          </Button>
-
-          <Button type="link">Edit</Button>
-
-          <Button danger type="link">
-            Delete
-          </Button>
-        </Space>
-      ),
-    },
+    { title: "URL", dataIndex: "url" },
+    { title: "Assigned to", render: (_: unknown, record: IUpload) => `${record.entity_type} / ${record.entity_id}` },
+    { title: "Size", dataIndex: "size", render: (size: number) => `${(size / 1024).toFixed(1)} KB` },
+    { title: "Uploaded", dataIndex: "createdAt", render: (value: string) => new Date(value).toLocaleString() },
   ];
 
   return (
     <>
-      <Flex
-        justify="space-between"
-        align="center"
-        style={{
-          marginBottom: 20,
-        }}
-      >
-        <Title
-          level={4}
-          style={{
-            margin: 0,
+      <Typography.Title level={3}>Images & Media</Typography.Title>
+      <Typography.Paragraph>
+        Upload one image or select a folder. Page uploads also replace the selected page banner.
+      </Typography.Paragraph>
+      <Space wrap style={{ marginBottom: 16 }}>
+        <Select
+          value={entityType}
+          onChange={(value: "PRODUCT" | "PAGE") => {
+            setEntityType(value);
+            setEntityId(undefined);
+          }}
+          options={[
+            { value: "PRODUCT", label: "Product image" },
+            { value: "PAGE", label: "Page banner / image" },
+          ]}
+        />
+        <Select
+          showSearch
+          optionFilterProp="label"
+          placeholder={`Select ${entityType === "PRODUCT" ? "product" : "page"}`}
+          value={entityId}
+          onChange={setEntityId}
+          options={entities.map((entity) => ({
+            value: entity._id,
+            label: entity.name,
+          }))}
+          style={{ minWidth: 240 }}
+        />
+        <Upload
+          multiple
+          beforeUpload={() => false}
+          fileList={fileList}
+          onChange={({ fileList: nextList }) => setFileList(nextList)}
+          onRemove={(file) => {
+            setFileList((previous) => previous.filter((item) => item.uid !== file.uid));
+            return true;
           }}
         >
-          Manager Uploads
-        </Title>
-
-        <Space wrap>
-          <Input
-            style={{
-              width: 250,
-            }}
-            allowClear
-            value={search}
-            placeholder="Search..."
-            prefix={<SearchOutlined />}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-
-          <Select
-            allowClear
-            placeholder="Entity"
-            style={{
-              width: 180,
-            }}
-            value={entity}
-            onChange={setEntity}
-            options={[
-              {
-                label: "Product",
-                value: "PRODUCT",
-              },
-              {
-                label: "User",
-                value: "USER",
-              },
-              {
-                label: "Banner",
-                value: "BANNER",
-              },
-            ]}
-          />
-
-          <Select
-            allowClear
-            placeholder="Select Product"
-            style={{
-              width: 220,
-            }}
-            value={product}
-            onChange={setProduct}
-            options={[]}
-          />
-
-          <Button icon={<ReloadOutlined />}>Refresh</Button>
-
-          <Button
-            type="primary"
-            icon={<UploadOutlined />}
-            onClick={() => setOpenUpload(true)}
-          >
-            Upload File
-          </Button>
-
-          <Button
-            type="primary"
-            icon={<FolderOpenOutlined />}
-            onClick={() => setOpenUpload(true)}
-          >
-            Upload Folder
-          </Button>
-        </Space>
-      </Flex>
-
-      <Row gutter={16}>
-        <Col xs={24} lg={6}>
-          <Card
-            title="Folders"
-            style={{
-              height: "100%",
-            }}
-          >
-            <Tree showIcon defaultExpandAll treeData={treeData} />
-          </Card>
-        </Col>
-
-        <Col xs={24} lg={18}>
-          <Card>
-            <Table
-              bordered
-              loading={loading}
-              rowKey="_id"
-              columns={columns}
-              dataSource={uploads}
-              scroll={{
-                x: 1500,
-              }}
-              pagination={{
-                current,
-                pageSize,
-                total,
-                showSizeChanger: true,
-                onChange(page, size) {
-                  setCurrent(page);
-                  setPageSize(size || 10);
-                },
-              }}
-            />
-          </Card>
-        </Col>
-      </Row>
-
-      <Modal
-        open={openUpload}
-        width={700}
-        title="Upload File"
-        footer={null}
-        onCancel={() => setOpenUpload(false)}
-      >
-        <div
-          style={{
-            border: "2px dashed #d9d9d9",
-            borderRadius: 10,
-            padding: 60,
-            textAlign: "center",
-          }}
+          <Button icon={<UploadOutlined />}>Select files</Button>
+        </Upload>
+        <Upload
+          directory
+          multiple
+          beforeUpload={() => false}
+          fileList={[]}
+          onChange={({ fileList: selected }) =>
+            setFileList((previous) => [
+              ...previous,
+              ...selected.filter((file) => !previous.some((item) => item.uid === file.uid)),
+            ])
+          }
         >
-          <FileImageOutlined
-            style={{
-              fontSize: 50,
-              marginBottom: 20,
-            }}
-          />
-
-          <br />
-
-          <Button type="primary" icon={<UploadOutlined />}>
-            Select File
-          </Button>
-
-          <br />
-          <br />
-
-          <Button icon={<FolderOpenOutlined />}>Select Folder</Button>
-        </div>
-      </Modal>
-
-      <Modal
-        open={openPreview}
-        footer={null}
-        width={900}
-        onCancel={() => setOpenPreview(false)}
-      >
-        <Image width="100%" src={previewImage} />
-      </Modal>
+          <Button>Select folder</Button>
+        </Upload>
+        <Button type="primary" loading={loading} onClick={uploadSelected}>
+          Upload selected ({fileList.length})
+        </Button>
+      </Space>
+      <Table
+        rowKey="_id"
+        columns={columns}
+        dataSource={uploads}
+        loading={loading}
+        pagination={{ pageSize: 10, showSizeChanger: true }}
+        scroll={{ x: 900 }}
+      />
     </>
   );
-};
-
-export default UploadTable;
+}

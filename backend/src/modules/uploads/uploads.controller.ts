@@ -1,53 +1,172 @@
 import {
   Controller,
+  BadRequestException,
   Get,
   Post,
+  Patch,
+  Delete,
+  Param,
   UploadedFile,
+  UploadedFiles,
+  Req,
+  Body,
   UseInterceptors,
+  UseGuards,
 } from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
+import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import { extname } from 'path';
+import { randomUUID } from 'crypto';
 
 import { UploadsService } from './uploads.service';
-import { Public } from '../../decorator/customize';
+import { EntityType } from '../../database/entities';
+import { Roles } from '../../decorator/customize';
+import { UserRole } from '../../database/entities';
+import { RolesGuard } from '../../auth/passport/roles.guard';
+
+const imageStorage = diskStorage({
+  destination: './uploads',
+  filename: (_req, file, callback) => {
+    callback(null, `${randomUUID()}${extname(file.originalname).toLowerCase()}`);
+  },
+});
+const imageFileFilter = (
+  _req: Express.Request,
+  file: Express.Multer.File,
+  callback: (error: Error | null, acceptFile: boolean) => void,
+) => {
+  const allowedExtensions = new Set(['.jpg', '.jpeg', '.png', '.gif', '.webp']);
+  if (
+    !file.mimetype.startsWith('image/') ||
+    !allowedExtensions.has(extname(file.originalname).toLowerCase())
+  ) {
+    callback(new BadRequestException('Only supported image files are allowed'), false);
+    return;
+  }
+  callback(null, true);
+};
 
 @Controller('uploads')
 export class UploadsController {
   constructor(private readonly uploadsService: UploadsService) {}
 
   @Get()
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.STAFF)
   findAll() {
     return this.uploadsService.findAll();
   }
 
-  @Post('file')
-  @Public()
+  @Get('profile')
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.USER)
+  findProfileImages(@Req() req: any) {
+    return this.uploadsService.findProfileImages(req.user._id);
+  }
+
+  @Post('profile')
   @UseInterceptors(
     FileInterceptor('file', {
-      storage: diskStorage({
-        destination: './uploads',
-        filename: (req, file, callback) => {
-          const uniqueName = Date.now() + extname(file.originalname);
-
-          callback(null, uniqueName);
-        },
-      }),
+      storage: imageStorage,
+      limits: { fileSize: 10 * 1024 * 1024 },
+      fileFilter: imageFileFilter,
     }),
   )
-  uploadFile(@UploadedFile() file: Express.Multer.File) {
-    console.log('FILE = ', file);
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.USER)
+  addProfileImage(
+    @UploadedFile() file: Express.Multer.File,
+    @Req() req: any,
+  ) {
+    if (!file) throw new BadRequestException('No image uploaded');
+    return this.uploadsService.addProfileImage(file, req.user._id);
+  }
 
+  @Patch('profile/:id')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: imageStorage,
+      limits: { fileSize: 10 * 1024 * 1024 },
+      fileFilter: imageFileFilter,
+    }),
+  )
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.USER)
+  replaceProfileImage(
+    @Param('id') imageId: string,
+    @UploadedFile() file: Express.Multer.File,
+    @Req() req: any,
+  ) {
+    if (!file) throw new BadRequestException('No replacement image uploaded');
+    return this.uploadsService.replaceProfileImage(
+      imageId,
+      file,
+      req.user._id,
+    );
+  }
+
+  @Delete('profile/:id')
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.USER)
+  deleteProfileImage(@Param('id') imageId: string, @Req() req: any) {
+    return this.uploadsService.deleteProfileImage(imageId, req.user._id);
+  }
+
+  @Post('file')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: imageStorage,
+      limits: { fileSize: 10 * 1024 * 1024 },
+      fileFilter: imageFileFilter,
+    }),
+  )
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.STAFF)
+  uploadFile(@UploadedFile() file: Express.Multer.File, @Req() req: any) {
     if (!file) {
-      return {
-        message: 'No file uploaded',
-      };
+      throw new BadRequestException('No file uploaded');
     }
 
-    return {
-      filename: file.filename,
-      size: file.size,
-      url: `/uploads/${file.filename}`,
-    };
+    return this.uploadsService.saveFiles(
+      [file],
+      req.user._id,
+      EntityType.SYSTEM,
+      req.user._id,
+    );
+  }
+
+  @Post('files')
+  @UseInterceptors(
+    FilesInterceptor('files', 50, {
+      storage: imageStorage,
+      limits: { fileSize: 10 * 1024 * 1024 },
+      fileFilter: imageFileFilter,
+    }),
+  )
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.STAFF)
+  async uploadFiles(
+    @UploadedFiles() files: Express.Multer.File[],
+    @Req() req: any,
+    @Body() fields: { entity_type?: string; entity_id?: string },
+  ) {
+    if (!files?.length) throw new BadRequestException('No files uploaded');
+    if (
+      fields.entity_type &&
+      !Object.values(EntityType).includes(fields.entity_type as EntityType)
+    ) {
+      throw new BadRequestException('Invalid upload entity type');
+    }
+    const entityType = (fields.entity_type as EntityType) || EntityType.SYSTEM;
+    const entityId = fields.entity_id || req.user._id;
+    if (!/^[a-f\d]{24}$/i.test(entityId)) {
+      throw new BadRequestException('Invalid upload entity id');
+    }
+    return this.uploadsService.saveFiles(
+      files,
+      req.user._id,
+      entityType,
+      entityId,
+    );
   }
 }
