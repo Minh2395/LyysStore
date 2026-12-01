@@ -9,7 +9,7 @@ const AdminFooter = () => {
   return (
     <>
       <Footer style={{ textAlign: "center" }}>
-        LyysStore ©{currentYear} Created by @lyysstore
+        LyysStore ©{currentYear} · Bản quyền thuộc @lyysstore
       </Footer>
     </>
   );

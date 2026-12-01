@@ -17,6 +17,7 @@ interface IUser {
   name: string;
   email: string;
   phone?: string;
+  role?: string;
 }
 
 const UserTable = () => {
@@ -62,7 +63,7 @@ const UserTable = () => {
       setTotal(payload?.meta?.total ?? list.length);
     } catch (err: any) {
       notification.error({
-        message: "System error",
+        message: "Lỗi hệ thống",
         description: err?.message,
       });
     } finally {
@@ -88,23 +89,29 @@ const UserTable = () => {
   // ======================
   const columns = [
     {
-      title: "Name",
+      title: "Họ và tên",
       dataIndex: "name",
     },
     {
-      title: "Email",
+      title: "Địa chỉ email",
       dataIndex: "email",
     },
     {
-      title: "Phone",
+      title: "Số điện thoại",
       dataIndex: "phone",
     },
     {
-      title: "Role",
+      title: "Vai trò",
       dataIndex: "role",
+      render: (role: string) =>
+        role === "ADMIN"
+          ? "Quản trị viên"
+          : role === "STAFF"
+            ? "Nhân viên"
+            : "Khách hàng",
     },
     {
-      title: "Action",
+      title: "Thao tác",
       render: (_: any, record: IUser) => (
         <Space>
           {/* VIEW DETAIL */}
@@ -117,7 +124,7 @@ const UserTable = () => {
               // setOpenView(true);
             }}
           >
-            View
+            Xem
           </Button>
 
           {/* EDIT */}
@@ -128,7 +135,7 @@ const UserTable = () => {
               setOpenUpdate(true);
             }}
           >
-            Edit
+            Sửa
           </Button>
 
           {/* DELETE */}
@@ -140,7 +147,7 @@ const UserTable = () => {
               setOpenDelete(true);
             }}
           >
-            Delete
+            Xóa
           </Button>
         </Space>
       ),
@@ -157,10 +164,10 @@ const UserTable = () => {
           marginBottom: 20,
         }}
       >
-        <span>Manager Users</span>
+        <span>Quản lý người dùng</span>
 
         <Button type="primary" onClick={() => setOpenCreate(true)}>
-          Create User
+          Tạo người dùng
         </Button>
       </div>
 

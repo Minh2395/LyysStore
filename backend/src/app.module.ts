@@ -31,14 +31,13 @@ import { ReportsModule } from './modules/reports/reports.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { JwtAuthGuard } from './auth/passport/jwt-auth.guard';
-import { MailerModule } from '@nestjs-modules/mailer';
-import { HandlebarsAdapter } from '@nestjs-modules/mailer/adapters/handlebars.adapter';
 import { TransformInterceptor } from './core/transform.interceptor';
 import { RolesGuard } from './auth/passport/roles.guard';
 import { SettingsModule } from './modules/settings/settings.module';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { join } from 'path';
 import { NewsModule } from './modules/news/news.module';
+import { MailModule } from './mail/mail.module';
 
 @Module({
   imports: [
@@ -64,28 +63,7 @@ import { NewsModule } from './modules/news/news.module';
       inject: [ConfigService],
     }),
 
-    MailerModule.forRootAsync({
-      imports: [ConfigModule],
-      useFactory: (configService: ConfigService) => ({
-        transport: {
-          host: 'smtp.gmail.com',
-          port: 465,
-          secure: true,
-          auth: {
-            user: configService.get('MAIL_USER'),
-            pass: configService.get('MAIL_PASSWORD'),
-          },
-        },
-        defaults: { from: '"No Reply" <noreply@example.com>' },
-        template: {
-          dir: process.cwd() + '/src/mail/templates',
-          adapter: new HandlebarsAdapter(),
-          options: { strict: true },
-        },
-      }),
-      inject: [ConfigService],
-    }),
-
+    MailModule,
     UsersModule,
     AuthModule,
     AddressesModule,

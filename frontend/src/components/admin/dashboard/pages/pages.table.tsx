@@ -50,8 +50,8 @@ export default function PagesTable() {
       setPages(response.data);
     } catch (error) {
       notification.error({
-        message: "Could not load pages",
-        description: error instanceof Error ? error.message : "Request failed",
+        message: "Không thể tải trang",
+        description: error instanceof Error ? error.message : "Yêu cầu thất bại.",
       });
     } finally {
       setLoading(false);
@@ -89,12 +89,12 @@ export default function PagesTable() {
         body: { ...values, slug: values.slug.trim().toLowerCase() },
       });
       setOpen(false);
-      notification.success({ message: "Page settings saved" });
+      notification.success({ message: "Đã lưu cài đặt trang" });
       await load();
     } catch (error) {
       notification.error({
-        message: "Could not save page",
-        description: error instanceof Error ? error.message : "Request failed",
+        message: "Không thể lưu trang",
+        description: error instanceof Error ? error.message : "Yêu cầu thất bại.",
       });
     } finally {
       setLoading(false);
@@ -112,34 +112,34 @@ export default function PagesTable() {
       await load();
     } catch (error) {
       notification.error({
-        message: "Could not delete page",
-        description: error instanceof Error ? error.message : "Request failed",
+        message: "Không thể xóa trang",
+        description: error instanceof Error ? error.message : "Yêu cầu thất bại.",
       });
     }
   };
 
   const columns = [
-    { title: "Page", dataIndex: "title" },
-    { title: "Route key", dataIndex: "slug", render: (slug: string) => `/${slug}` },
+    { title: "Tên trang", dataIndex: "title" },
+    { title: "Đường dẫn", dataIndex: "slug", render: (slug: string) => `/${slug}` },
     {
-      title: "Access",
+      title: "Quyền truy cập",
       render: (_: unknown, page: ManagedPage) =>
         page.is_access_restricted
-          ? <Space wrap>{(page.access_roles ?? []).map((role) => <Tag key={role}>{role}</Tag>)}{(page.access_user_ids ?? []).length > 0 && <Tag>{page.access_user_ids?.length} user(s)</Tag>}</Space>
-          : <Tag color="green">Public</Tag>,
+          ? <Space wrap>{(page.access_roles ?? []).map((role) => <Tag key={role}>{role === "ADMIN" ? "Quản trị viên" : role === "STAFF" ? "Nhân viên" : "Khách hàng"}</Tag>)}{(page.access_user_ids ?? []).length > 0 && <Tag>{page.access_user_ids?.length} người dùng</Tag>}</Space>
+          : <Tag color="green">Công khai</Tag>,
     },
     {
-      title: "Banner",
+      title: "Ảnh bìa",
       render: (_: unknown, page: ManagedPage) =>
-        page.banner_url ? <a href={page.banner_url} target="_blank" rel="noreferrer">View image</a> : "—",
+        page.banner_url ? <a href={page.banner_url} target="_blank" rel="noreferrer">Xem ảnh</a> : "—",
     },
     {
-      title: "Actions",
+      title: "Thao tác",
       render: (_: unknown, page: ManagedPage) => (
         <Space>
-          <Button type="link" onClick={() => openForm(page)}>Edit</Button>
-          <Popconfirm title="Delete this page?" onConfirm={() => remove(page)}>
-            <Button danger type="link">Delete</Button>
+          <Button type="link" onClick={() => openForm(page)}>Sửa</Button>
+          <Popconfirm title="Xóa trang này?" okText="Xóa" cancelText="Hủy" onConfirm={() => remove(page)}>
+            <Button danger type="link">Xóa</Button>
           </Popconfirm>
         </Space>
       ),
@@ -150,14 +150,14 @@ export default function PagesTable() {
     <>
       <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 16 }}>
         <div>
-          <h2>Page access & images</h2>
-          <p>Access rules apply to the page content API. Pages without a restriction remain public.</p>
+          <h2>Quản lý trang và hình ảnh</h2>
+          <p>Quy tắc truy cập được áp dụng cho nội dung trang. Trang không giới hạn quyền sẽ ở chế độ công khai.</p>
         </div>
-        <Button type="primary" onClick={() => openForm()}>Add page</Button>
+        <Button type="primary" onClick={() => openForm()}>Thêm trang</Button>
       </div>
       <Table rowKey="_id" columns={columns} dataSource={pages} loading={loading} />
       <Modal
-        title={editing ? "Edit page" : "Add page"}
+        title={editing ? "Cập nhật trang" : "Thêm trang"}
         open={open}
         onCancel={() => setOpen(false)}
         onOk={() => form.submit()}
@@ -166,30 +166,30 @@ export default function PagesTable() {
         destroyOnClose
       >
         <Form form={form} layout="vertical" onFinish={save}>
-          <Form.Item name="title" label="Page name" rules={[{ required: true }]}>
+          <Form.Item name="title" label="Tên trang" rules={[{ required: true }]}>
             <Input maxLength={255} />
           </Form.Item>
-          <Form.Item name="slug" label="Route key (without leading slash)" rules={[{ required: true }]}>
+          <Form.Item name="slug" label="Đường dẫn (không gồm dấu / ở đầu)" rules={[{ required: true }]}>
             <Input maxLength={255} />
           </Form.Item>
-          <Form.Item name="content" label="Page content" rules={[{ required: true }]}>
+          <Form.Item name="content" label="Nội dung trang" rules={[{ required: true }]}>
             <Input.TextArea rows={5} />
           </Form.Item>
-          <Form.Item name="is_access_restricted" label="Restrict access" valuePropName="checked">
+          <Form.Item name="is_access_restricted" label="Giới hạn quyền truy cập" valuePropName="checked">
             <Switch />
           </Form.Item>
-          <Form.Item name="access_roles" label="Allowed roles">
+          <Form.Item name="access_roles" label="Vai trò được phép">
             <Select mode="multiple" options={[
-              { value: "USER", label: "Customer" },
-              { value: "STAFF", label: "Staff" },
-              { value: "ADMIN", label: "Admin" },
+              { value: "USER", label: "Khách hàng" },
+              { value: "STAFF", label: "Nhân viên" },
+              { value: "ADMIN", label: "Quản trị viên" },
             ]} />
           </Form.Item>
-          <Form.Item name="access_user_ids" label="Allowed account IDs">
+          <Form.Item name="access_user_ids" label="Mã tài khoản được phép">
             <Select mode="tags" tokenSeparators={[",", " "]} />
           </Form.Item>
-          <Form.Item name="banner_url" label="Page image URL">
-            <Input maxLength={2048} placeholder="Upload from Images & Media, or paste a URL" />
+          <Form.Item name="banner_url" label="Đường dẫn ảnh trang">
+            <Input maxLength={2048} placeholder="Tải lên trong mục Hình ảnh và phương tiện hoặc dán đường dẫn" />
           </Form.Item>
         </Form>
       </Modal>

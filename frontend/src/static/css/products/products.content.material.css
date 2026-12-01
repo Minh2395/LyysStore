@@ -90,6 +90,7 @@
    CARD
 ======================================== */
 .product-card {
+  position: relative;
   background: #fff;
 
   border-radius: 18px;
@@ -121,6 +122,30 @@
 
 .product-card:hover img {
   transform: scale(1.05);
+}
+
+.product-card__image-link {
+  display: block;
+  overflow: hidden;
+  color: inherit;
+}
+
+.product-card__details {
+  min-width: 0;
+}
+
+.product-card__name-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding-right: 12px;
+}
+
+.product-card__name-link {
+  min-width: 0;
+  flex: 1;
+  color: inherit;
+  text-decoration: none;
 }
 
 .product-card h3 {
@@ -169,6 +194,25 @@
   gap: 20px;
 
   padding: 14px;
+}
+
+.products-list .product-card__image-link {
+  width: 180px;
+  flex: 0 0 180px;
+}
+
+.products-list .product-card__details {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.products-list .product-card__name-row {
+  min-width: 0;
+  flex: 1;
 }
 
 .products-list .product-card img {
@@ -282,6 +326,15 @@
   .products-list .product-card {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .products-list .product-card__image-link {
+    width: 100%;
+    flex-basis: auto;
+  }
+
+  .products-list .product-card__details {
+    width: 100%;
   }
 
   .products-list .product-card img {

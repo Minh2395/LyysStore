@@ -83,7 +83,7 @@ export default function CategoryChildrenPage() {
       setChildren(childCategories);
     } catch (err: any) {
       notification.error({
-        message: "Load category failed",
+        message: "Không thể tải danh mục",
         description: err?.message,
       });
     } finally {
@@ -99,35 +99,35 @@ export default function CategoryChildrenPage() {
 
   const columns = [
     {
-      title: "ID",
+      title: "Mã",
       dataIndex: "id",
       width: 120,
     },
     {
-      title: "Name",
+      title: "Tên danh mục",
       dataIndex: "name",
     },
     {
-      title: "Slug",
+      title: "Đường dẫn",
       dataIndex: "slug",
     },
     {
-      title: "Sort",
+      title: "Thứ tự",
       dataIndex: "sort_order",
       width: 100,
     },
     {
-      title: "Status",
+      title: "Trạng thái",
       width: 120,
       render: (_: any, record: ICategory) =>
         record.is_active ? (
-          <Tag color="green">Active</Tag>
+          <Tag color="green">Đang hoạt động</Tag>
         ) : (
-          <Tag color="red">Inactive</Tag>
+          <Tag color="red">Ngừng hoạt động</Tag>
         ),
     },
     {
-      title: "Action",
+      title: "Thao tác",
       render: (_: any, record: ICategory) => (
         <Space>
           <Button
@@ -137,7 +137,7 @@ export default function CategoryChildrenPage() {
               setDataUpdate(record);
             }}
           >
-            Update
+            Cập nhật
           </Button>
 
           <Button
@@ -148,7 +148,7 @@ export default function CategoryChildrenPage() {
               setDataDelete(record);
             }}
           >
-            Delete
+            Xóa
           </Button>
         </Space>
       ),
@@ -170,13 +170,13 @@ export default function CategoryChildrenPage() {
           onClick={() => router.push("/dashboard/categories")}
           style={{ paddingLeft: 0 }}
         >
-          ← Back
+          ← Quay lại
         </Button>
 
-        <div>Category: {parentCategory?.name || "Loading..."}</div>
+        <div>Danh mục: {parentCategory?.name || "Đang tải..."}</div>
 
         <Button type="primary" onClick={() => setOpenCreate(true)}>
-          Create Child
+          Tạo danh mục con
         </Button>
       </div>
 

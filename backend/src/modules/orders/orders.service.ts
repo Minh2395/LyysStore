@@ -1,18 +1,28 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { DataSource, In } from 'typeorm';
 import { randomUUID } from 'crypto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { MailerService } from '@nestjs-modules/mailer';
 import {
   AddressSnapshot,
   Cart,
   CartStatus,
   Coupon,
   CouponType,
+  Invoice,
   Order,
   OrderItem,
   OrderStatus,
   Payment,
   PaymentStatus,
   Product,
+  User,
 } from '../../database/entities';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { UpdateOrderDto } from './dto/update-order.dto';
@@ -20,26 +30,49 @@ import { CheckoutOrderDto } from './dto/checkout-order.dto';
 
 @Injectable()
 export class OrdersService {
-  constructor(private readonly dataSource: DataSource) {}
+  private readonly logger = new Logger(OrdersService.name);
+
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly mailerService: MailerService,
+    @InjectRepository(User)
+    private readonly userRepository: Repository<User>,
+  ) {}
 
   async checkout(dto: CheckoutOrderDto, userId: string) {
-    return this.dataSource.transaction(async (manager) => {
+    const checkoutResult = await this.dataSource.transaction(async (manager) => {
       const cartRepo = manager.getRepository(Cart);
       const productRepo = manager.getRepository(Product);
       const couponRepo = manager.getRepository(Coupon);
       const orderRepo = manager.getRepository(Order);
       const paymentRepo = manager.getRepository(Payment);
+      const invoiceRepo = manager.getRepository(Invoice);
       const cart = await cartRepo.findOne({
         where: { user_id: userId, status: CartStatus.ACTIVE },
         lock: { mode: 'pessimistic_write' },
       });
       if (!cart?.items.length) throw new BadRequestException('Your cart is empty');
 
+      const selectedIds = dto.selected_product_ids
+        ? new Set(dto.selected_product_ids)
+        : new Set(cart.items.map((item) => item.product_id));
+      if (selectedIds.size === 0) {
+        throw new BadRequestException('Select at least one product to checkout');
+      }
+      const selectedCartItems = cart.items.filter((item) =>
+        selectedIds.has(item.product_id),
+      );
+      if (selectedCartItems.length !== selectedIds.size) {
+        throw new BadRequestException(
+          'One or more selected products are not in your cart',
+        );
+      }
+
       const products = await productRepo.findBy({
-        _id: In(cart.items.map((item) => item.product_id)),
+        _id: In(selectedCartItems.map((item) => item.product_id)),
       });
       const productMap = new Map(products.map((product) => [product._id, product]));
-      const orderItems: OrderItem[] = cart.items.map((item) => {
+      const orderItems: OrderItem[] = selectedCartItems.map((item) => {
         const product = productMap.get(item.product_id);
         if (!product) throw new NotFoundException('A cart product no longer exists');
         if (!Number.isInteger(item.quantity) || item.quantity < 1) {
@@ -122,7 +155,7 @@ export class OrdersService {
       order.status = OrderStatus.PENDING;
       order.address_snapshot = addressSnapshot;
       const saved = await orderRepo.save(order);
-      await paymentRepo.save(
+      const payment = await paymentRepo.save(
         paymentRepo.create({
           order_id: saved._id,
           method: dto.payment_method,
@@ -130,14 +163,111 @@ export class OrdersService {
           status: PaymentStatus.PENDING,
         }),
       );
-      cart.status = CartStatus.CHECKED_OUT;
+      const invoice = await invoiceRepo.save(
+        invoiceRepo.create({
+          invoice_number: `INV-${randomUUID().replace(/-/g, '').slice(0, 20).toUpperCase()}`,
+          order_id: saved._id,
+          tax: 0,
+          subtotal: saved.subtotal,
+          total: saved.total,
+          issued_at: new Date(),
+        }),
+      );
+      cart.items = cart.items.filter((item) => !selectedIds.has(item.product_id));
+      cart.total_quantity = cart.items.reduce(
+        (sum, item) => sum + item.quantity,
+        0,
+      );
+      cart.total_price = cart.items.reduce(
+        (sum, item) => sum + item.quantity * item.price,
+        0,
+      );
+      cart.status = cart.items.length
+        ? CartStatus.ACTIVE
+        : CartStatus.CHECKED_OUT;
       await cartRepo.save(cart);
       if (coupon) {
         coupon.used_count += 1;
         await couponRepo.save(coupon);
       }
-      return saved;
+      return { order: saved, invoice, payment };
     });
+
+    await this.sendInvoiceEmail(userId, checkoutResult);
+    return checkoutResult;
+  }
+
+  private async sendInvoiceEmail(
+    userId: string,
+    result: { order: Order; invoice: Invoice; payment: Payment },
+  ) {
+    try {
+      const user = await this.userRepository.findOne({
+        where: { _id: userId, is_deleted: false },
+      });
+      if (!user?.email) {
+        this.logger.warn(
+          `Invoice email skipped: no email address for order ${result.order.order_code}`,
+        );
+        return;
+      }
+
+      const itemLines = result.order.items
+        .map(
+          (item) =>
+            `- ${item.product_name} x ${item.quantity}: ${item.total_price.toLocaleString('vi-VN')} VND`,
+        )
+        .join('\n');
+      await this.mailerService.sendMail({
+        to: user.email,
+        subject: `Hóa đơn ${result.invoice.invoice_number} - Lyys Store`,
+        template: 'invoice',
+        context: {
+          customerName: user.name,
+          invoiceNumber: result.invoice.invoice_number,
+          orderCode: result.order.order_code,
+          paymentMethod: result.payment.method,
+          paymentStatus: result.payment.status,
+          items: result.order.items.map((item) => ({
+            productName: item.product_name,
+            quantity: item.quantity,
+            totalPrice: item.total_price.toLocaleString('vi-VN'),
+          })),
+          subtotal: result.order.subtotal.toLocaleString('vi-VN'),
+          discount: result.order.discount.toLocaleString('vi-VN'),
+          shippingFee: result.order.shipping_fee.toLocaleString('vi-VN'),
+          total: result.order.total.toLocaleString('vi-VN'),
+          receiverName: result.order.address_snapshot.receiver_name,
+          address: result.order.address_snapshot.address_line,
+        },
+        text: [
+          `Xin chào ${user.name},`,
+          '',
+          'Cảm ơn bạn đã mua hàng tại Lyys Store. Thông tin hóa đơn:',
+          `Mã hóa đơn: ${result.invoice.invoice_number}`,
+          `Mã đơn hàng: ${result.order.order_code}`,
+          `Phương thức thanh toán: ${result.payment.method}`,
+          `Trạng thái thanh toán: ${result.payment.status}`,
+          '',
+          'Sản phẩm:',
+          itemLines,
+          '',
+          `Tạm tính: ${result.order.subtotal.toLocaleString('vi-VN')} VND`,
+          `Giảm giá: ${result.order.discount.toLocaleString('vi-VN')} VND`,
+          `Phí giao hàng: ${result.order.shipping_fee.toLocaleString('vi-VN')} VND`,
+          `Tổng cộng: ${result.order.total.toLocaleString('vi-VN')} VND`,
+          '',
+          `Người nhận: ${result.order.address_snapshot.receiver_name}`,
+          `Địa chỉ: ${result.order.address_snapshot.address_line}`,
+        ].join('\n'),
+      });
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : 'Unknown email delivery error';
+      this.logger.error(
+        `Invoice email failed for order ${result.order.order_code}: ${message}`,
+      );
+    }
   }
 
   create(createOrderDto: CreateOrderDto) {
@@ -145,7 +275,9 @@ export class OrdersService {
   }
 
   findAll() {
-    return `This action returns all orders`;
+    return this.dataSource.getRepository(Order).find({
+      order: { createdAt: 'DESC' },
+    });
   }
 
   findOne(id: number) {

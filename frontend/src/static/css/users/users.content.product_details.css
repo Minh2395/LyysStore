@@ -114,6 +114,17 @@
   word-break: break-word;
 }
 
+.product-title-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.product-title-row .product-title {
+  min-width: 0;
+  flex: 1;
+}
+
 .product-meta {
   display: flex;
   align-items: center;
@@ -177,6 +188,201 @@
 
 .in-stock {
   color: #16a34a;
+}
+
+/* =========================
+   REVIEWS AND LIKES
+========================= */
+.rating-star-empty {
+  color: #d1d5db;
+}
+
+.product-like-button,
+.review-like-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #e5e7eb;
+  border-radius: 999px;
+  background: #fff;
+  color: #4b5563;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.product-like-button {
+  padding: 10px 16px;
+  margin: 0 0 24px;
+  font-weight: 600;
+}
+
+.product-like-button:hover,
+.review-like-button:hover,
+.product-like-button.is-liked,
+.review-like-button.is-liked {
+  color: #dc2626;
+  border-color: #fecaca;
+  background: #fff7f7;
+}
+
+.product-like-button:disabled,
+.review-like-button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.product-reviews {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin-top: 12px;
+  padding: 28px;
+  border: 1px solid #e5e7eb;
+  border-radius: 18px;
+  background: #fff;
+}
+
+.product-reviews__heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.product-reviews__heading h2 {
+  margin: 0 0 6px;
+  color: #111827;
+  font-size: 26px;
+}
+
+.product-reviews__heading p {
+  margin: 0;
+  color: #6b7280;
+}
+
+.product-review-form {
+  display: grid;
+  gap: 10px;
+  max-width: 760px;
+  margin-bottom: 24px;
+}
+
+.product-review-form label {
+  font-weight: 600;
+  color: #374151;
+}
+
+.product-review-form__rating {
+  display: flex;
+  gap: 5px;
+}
+
+.product-review-form__rating button {
+  padding: 2px;
+  border: 0;
+  background: transparent;
+  color: #d1d5db;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.product-review-form__rating button.is-selected {
+  color: #f5a623;
+}
+
+.product-review-form textarea {
+  width: 100%;
+  min-height: 100px;
+  padding: 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  resize: vertical;
+  font: inherit;
+}
+
+.product-review-form__footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.product-review-form__footer small {
+  color: #6b7280;
+}
+
+.product-review-form__footer button,
+.product-review-login {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: #087e8b;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.product-review-form__footer button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.product-review-login {
+  margin-bottom: 24px;
+}
+
+.product-review-list {
+  display: grid;
+}
+
+.product-review {
+  padding: 18px 0;
+  border-top: 1px solid #eef0f2;
+}
+
+.product-review__top {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.product-review__top strong {
+  color: #111827;
+}
+
+.product-review__top time,
+.product-reviews__state {
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.product-review__stars {
+  display: flex;
+  gap: 3px;
+  margin-top: 5px;
+  color: #f5a623;
+}
+
+.product-review > p {
+  margin: 12px 0;
+  color: #374151;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.review-like-button {
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.product-reviews__state {
+  margin: 18px 0 0;
+}
+
+.product-reviews__state.is-error {
+  color: #b91c1c;
 }
 
 /* =========================
@@ -342,6 +548,11 @@
   box-shadow: 0 4px 14px rgba(17, 24, 39, 0.04);
 }
 
+.related-card__link {
+  display: block;
+  color: inherit;
+}
+
 .related-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 16px 30px rgba(17, 24, 39, 0.12);
@@ -381,6 +592,21 @@
   overflow: hidden;
   word-break: break-word;
   min-height: calc(1.5em * 2);
+}
+
+.related-info__name {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.related-info__name > a {
+  min-width: 0;
+  flex: 1;
+  color: #111827;
+  font-weight: 600;
+  line-height: 1.5;
+  text-decoration: none;
 }
 
 .related-info span {
@@ -542,5 +768,13 @@
 
   .related-info {
     padding: 12px;
+  }
+
+  .product-reviews {
+    padding: 18px;
+  }
+
+  .product-reviews__heading h2 {
+    font-size: 22px;
   }
 }

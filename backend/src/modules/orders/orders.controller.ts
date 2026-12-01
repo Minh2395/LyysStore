@@ -6,6 +6,7 @@ import { CheckoutOrderDto } from './dto/checkout-order.dto';
 import { RolesGuard } from '../../auth/passport/roles.guard';
 import { Roles } from '../../decorator/customize';
 import { UserRole } from '../../database/entities';
+import { JwtAuthGuard } from '../../auth/passport/jwt-auth.guard';
 
 @Controller('orders')
 export class OrdersController {
@@ -19,6 +20,8 @@ export class OrdersController {
   }
 
   @Get()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.STAFF)
   findAll() {
     return this.ordersService.findAll();
   }

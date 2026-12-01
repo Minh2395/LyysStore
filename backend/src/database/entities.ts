@@ -368,7 +368,7 @@ export class Wishlist extends MysqlEntity {
   product_id: string;
 
   @Column({ type: 'char', length: 24, nullable: true })
-  variant_id: string;
+  variant_id: string | null;
 }
 
 export enum CouponType {
@@ -660,13 +660,16 @@ export class Payment extends MysqlEntity {
   transaction_id: string;
 
   @Column({ type: 'datetime', nullable: true })
-  paid_at: Date;
+  paid_at: Date | null;
 
   @Column({ type: 'simple-json', nullable: true })
   gateway_response: Record<string, any> = {};
 }
 
 @Entity('reviews')
+@Index('UQ_reviews_user_product', ['user_id', 'product_id'], {
+  unique: true,
+})
 export class Review extends MysqlEntity {
   @Column({ type: 'varchar', length: 255, nullable: true })
   id: string;
@@ -694,6 +697,33 @@ export class Review extends MysqlEntity {
 
   @Column({ type: 'boolean', default: false, transformer: booleanTransformer })
   is_verified_purchase: boolean = false;
+
+  @Column({ type: 'boolean', default: true, transformer: booleanTransformer })
+  is_approved: boolean = true;
+}
+
+@Entity('review_likes')
+@Index('UQ_review_likes_user_review', ['user_id', 'review_id'], {
+  unique: true,
+})
+export class ReviewLike extends MysqlEntity {
+  @Column({ type: 'char', length: 24 })
+  user_id: string;
+
+  @Column({ type: 'char', length: 24 })
+  review_id: string;
+}
+
+@Entity('product_likes')
+@Index('UQ_product_likes_user_product', ['user_id', 'product_id'], {
+  unique: true,
+})
+export class ProductLike extends MysqlEntity {
+  @Column({ type: 'char', length: 24 })
+  user_id: string;
+
+  @Column({ type: 'char', length: 24 })
+  product_id: string;
 }
 
 export enum ShippingStatus {
@@ -839,6 +869,8 @@ export const DATABASE_ENTITIES = [
   Page,
   Payment,
   Review,
+  ReviewLike,
+  ProductLike,
   Shipping,
   StockIn,
   StockOut,

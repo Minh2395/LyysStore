@@ -1,8 +1,5 @@
+import WishlistPageContent from "@/components/users/content/users.content.wishlist";
+
 export default function WishlistPage() {
-  return (
-    <main>
-      <h1>Wishlist</h1>
-      <p>Đang phát triển...</p>
-    </main>
-  );
+  return <WishlistPageContent />;
 }

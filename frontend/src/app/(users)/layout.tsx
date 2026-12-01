@@ -1,7 +1,7 @@
 import UsersHeader from "@/components/users/layout/users.header";
 import UsersFooter from "@/components/users/layout/users.footer";
 import { CartProvider } from "@/components/users/content/users.content.cart";
-import PagePermissionGate from "@/components/users/content/page-permission-gate";
+import { WishlistProvider } from "@/components/users/content/users.content.wishlist";
 
 export default function UsersLayout({
   children,
@@ -10,11 +10,11 @@ export default function UsersLayout({
 }) {
   return (
     <CartProvider>
-      <UsersHeader />
-      <main>
-        <PagePermissionGate>{children}</PagePermissionGate>
-      </main>
-      <UsersFooter />
+      <WishlistProvider>
+        <UsersHeader />
+        <main>{children}</main>
+        <UsersFooter />
+      </WishlistProvider>
     </CartProvider>
   );
 }

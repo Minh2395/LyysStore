@@ -49,10 +49,22 @@ interface VoucherQuote {
   discount: number;
 }
 
+interface CheckoutResponse {
+  data: {
+    order: { _id: string };
+    invoice: { _id: string; invoice_number: string };
+  };
+}
+
 export default function UsersContentOrders() {
   const [form] = Form.useForm();
   const { data: session, status } = useSession();
-  const { items, total_price, clearCart } = useCart();
+  const {
+    items,
+    selectedIds,
+    selectedSubtotal,
+    setCart,
+  } = useCart();
   const router = useRouter();
   const [provinces, setProvinces] = useState<Province[]>([]);
   const [selectedProvince, setSelectedProvince] = useState<number>();
@@ -63,7 +75,7 @@ export default function UsersContentOrders() {
   const [submitting, setSubmitting] = useState(false);
   const [applyingCoupon, setApplyingCoupon] = useState(false);
 
-  const subtotal = Math.max(0, Number(total_price) || 0);
+  const subtotal = Math.max(0, Number(selectedSubtotal) || 0);
   const discount = Math.min(subtotal, Math.max(0, Number(quote?.discount) || 0));
   const total = Math.max(0, subtotal - discount + shippingFee);
 
@@ -136,13 +148,18 @@ export default function UsersContentOrders() {
       router.push("/auth/login");
       return;
     }
-    if (items.length === 0) {
-      notification.error({ message: "Giỏ hàng đang trống" });
+    if (items.length === 0 || selectedIds.length === 0) {
+      notification.error({
+        message:
+          items.length === 0
+            ? "Giỏ hàng đang trống"
+            : "Vui lòng chọn sản phẩm cần thanh toán trong giỏ hàng.",
+      });
       return;
     }
     setSubmitting(true);
     try {
-      await sendRequest({
+      const response = await sendRequest<CheckoutResponse>({
         url: `${backend}/api/v1/orders`,
         method: "POST",
         headers: { Authorization: `Bearer ${session.access_token}` },
@@ -154,13 +171,26 @@ export default function UsersContentOrders() {
           ward: values.ward,
           street: values.address,
           address_line: values.address,
-          payment_method: values.payment === "bank" ? "BANK_TRANSFER" : "COD",
+          payment_method:
+            values.payment === "momo"
+              ? "MOMO"
+              : values.payment === "bank"
+                ? "BANK_TRANSFER"
+                : "COD",
           coupon_code: quote?.coupon.code,
+          selected_product_ids: selectedIds,
         },
       });
-      clearCart();
+      if (!response.data?.invoice?._id) {
+        throw new Error("Đơn hàng đã tạo nhưng không nhận được mã hóa đơn.");
+      }
+      setCart(
+        items.filter(
+          (item) => !selectedIds.includes(item.product_id?._id ?? ""),
+        ),
+      );
       notification.success({ message: "Đặt hàng thành công" });
-      router.push("/orders");
+      router.push(`/invoice/${response.data.invoice._id}`);
     } catch (error) {
       notification.error({
         message: "Không thể tạo đơn hàng",
@@ -191,7 +221,15 @@ export default function UsersContentOrders() {
               >
                 <section id="shipping-section" className="shipping-section">
                   <Title level={2} className="section-title">THÔNG TIN GIAO HÀNG</Title>
-                  {items.length === 0 && <Alert type="warning" message="Giỏ hàng đang trống" showIcon />}
+                  {items.length === 0 ? (
+                    <Alert type="warning" message="Giỏ hàng đang trống" showIcon />
+                  ) : selectedIds.length === 0 ? (
+                    <Alert
+                      type="warning"
+                      message="Vui lòng quay lại giỏ hàng và chọn ít nhất một sản phẩm để thanh toán."
+                      showIcon
+                    />
+                  ) : null}
                   <Row className="form-row">
                     <Col className="form-col">
                       <Form.Item name="full_name" rules={[{ required: true, message: "Nhập họ tên" }]}>
@@ -261,11 +299,19 @@ export default function UsersContentOrders() {
                   <Text type="secondary">Toàn bộ giao dịch được bảo mật và mã hóa</Text>
                   <Form.Item name="payment" initialValue="cod">
                     <Radio.Group className="payment-group">
-                      <Card><Radio value="bank">Chuyển khoản</Radio></Card>
+                      <Card><Radio value="bank">Chuyển khoản ngân hàng</Radio></Card>
+                      <Card><Radio value="momo">Ví MoMo</Radio></Card>
                       <Card><Radio value="cod">Thanh toán khi nhận hàng (COD)</Radio></Card>
                     </Radio.Group>
                   </Form.Item>
-                  <Button type="primary" size="large" block htmlType="submit" loading={submitting} disabled={!items.length}>
+                  <Button
+                    type="primary"
+                    size="large"
+                    block
+                    htmlType="submit"
+                    loading={submitting}
+                    disabled={!items.length || selectedIds.length === 0}
+                  >
                     THANH TOÁN NGAY
                   </Button>
                 </section>

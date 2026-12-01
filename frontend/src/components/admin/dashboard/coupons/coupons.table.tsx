@@ -73,8 +73,8 @@ export default function CouponsTable() {
       setItems(response.data);
     } catch (error) {
       notification.error({
-        message: "Could not load vouchers",
-        description: error instanceof Error ? error.message : "Request failed",
+        message: "Không thể tải mã giảm giá",
+        description: error instanceof Error ? error.message : "Yêu cầu thất bại.",
       });
     } finally {
       setLoading(false);
@@ -110,7 +110,7 @@ export default function CouponsTable() {
   const save = async (values: CouponForm) => {
     if (!session?.access_token) return;
     if (new Date(values.end_date) <= new Date(values.start_date)) {
-      form.setFields([{ name: "end_date", errors: ["End date must be after start date"] }]);
+      form.setFields([{ name: "end_date", errors: ["Ngày kết thúc phải sau ngày bắt đầu"] }]);
       return;
     }
     setLoading(true);
@@ -127,13 +127,13 @@ export default function CouponsTable() {
         headers: { Authorization: `Bearer ${session.access_token}` },
         body,
       });
-      notification.success({ message: editing ? "Voucher updated" : "Voucher created" });
+      notification.success({ message: editing ? "Đã cập nhật mã giảm giá" : "Đã tạo mã giảm giá" });
       setOpen(false);
       await load();
     } catch (error) {
       notification.error({
-        message: "Could not save voucher",
-        description: error instanceof Error ? error.message : "Request failed",
+        message: "Không thể lưu mã giảm giá",
+        description: error instanceof Error ? error.message : "Yêu cầu thất bại.",
       });
     } finally {
       setLoading(false);
@@ -148,41 +148,41 @@ export default function CouponsTable() {
         method: "DELETE",
         headers: { Authorization: `Bearer ${session.access_token}` },
       });
-      notification.success({ message: "Voucher deleted" });
+      notification.success({ message: "Đã xóa mã giảm giá" });
       await load();
     } catch (error) {
       notification.error({
-        message: "Could not delete voucher",
-        description: error instanceof Error ? error.message : "Request failed",
+        message: "Không thể xóa mã giảm giá",
+        description: error instanceof Error ? error.message : "Yêu cầu thất bại.",
       });
     }
   };
 
   const columns = [
-    { title: "Code", dataIndex: "code" },
+    { title: "Mã giảm giá", dataIndex: "code" },
     {
-      title: "Discount",
+      title: "Mức giảm",
       render: (_: unknown, coupon: Coupon) =>
         coupon.type === "PERCENTAGE" ? `${coupon.value}%` : `${coupon.value.toLocaleString("vi-VN")} ₫`,
     },
-    { title: "Usage", render: (_: unknown, coupon: Coupon) => `${coupon.used_count}/${coupon.usage_limit || "∞"}` },
+    { title: "Lượt sử dụng", render: (_: unknown, coupon: Coupon) => `${coupon.used_count}/${coupon.usage_limit || "∞"}` },
     {
-      title: "Validity",
+      title: "Thời hạn",
       render: (_: unknown, coupon: Coupon) =>
         `${new Date(coupon.start_date).toLocaleDateString()} – ${new Date(coupon.end_date).toLocaleDateString()}`,
     },
     {
-      title: "Status",
+      title: "Trạng thái",
       render: (_: unknown, coupon: Coupon) =>
-        <Tag color={coupon.is_active ? "green" : "default"}>{coupon.is_active ? "Active" : "Inactive"}</Tag>,
+        <Tag color={coupon.is_active ? "green" : "default"}>{coupon.is_active ? "Đang hoạt động" : "Ngừng hoạt động"}</Tag>,
     },
     {
-      title: "Actions",
+      title: "Thao tác",
       render: (_: unknown, coupon: Coupon) => (
         <Space>
-          <Button type="link" onClick={() => edit(coupon)}>Edit</Button>
-          <Popconfirm title="Delete this voucher?" onConfirm={() => remove(coupon)}>
-            <Button danger type="link">Delete</Button>
+          <Button type="link" onClick={() => edit(coupon)}>Sửa</Button>
+          <Popconfirm title="Xóa mã giảm giá này?" okText="Xóa" cancelText="Hủy" onConfirm={() => remove(coupon)}>
+            <Button danger type="link">Xóa</Button>
           </Popconfirm>
         </Space>
       ),
@@ -192,12 +192,12 @@ export default function CouponsTable() {
   return (
     <>
       <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 16 }}>
-        <h2>Coupons & vouchers</h2>
-        <Button type="primary" onClick={() => edit()}>Create voucher</Button>
+        <h2>Mã giảm giá và phiếu ưu đãi</h2>
+        <Button type="primary" onClick={() => edit()}>Tạo mã giảm giá</Button>
       </div>
       <Table rowKey="_id" columns={columns} dataSource={items} loading={loading} />
       <Modal
-        title={editing ? "Edit voucher" : "Create voucher"}
+        title={editing ? "Cập nhật mã giảm giá" : "Tạo mã giảm giá"}
         open={open}
         onCancel={() => setOpen(false)}
         onOk={() => form.submit()}
@@ -205,50 +205,50 @@ export default function CouponsTable() {
         destroyOnClose
       >
         <Form form={form} layout="vertical" onFinish={save}>
-          <Form.Item name="code" label="Code" rules={[{ required: true, whitespace: true }]}>
+          <Form.Item name="code" label="Mã giảm giá" rules={[{ required: true, whitespace: true }]}>
             <Input maxLength={255} />
           </Form.Item>
-          <Form.Item name="type" label="Discount type" rules={[{ required: true }]}>
+          <Form.Item name="type" label="Loại giảm giá" rules={[{ required: true }]}>
             <Select options={[
-              { value: "PERCENTAGE", label: "Percentage" },
-              { value: "FIXED_AMOUNT", label: "Fixed amount" },
+              { value: "PERCENTAGE", label: "Theo phần trăm" },
+              { value: "FIXED_AMOUNT", label: "Số tiền cố định" },
             ]} />
           </Form.Item>
           <Form.Item
             name="value"
-            label="Discount value"
+            label="Giá trị giảm"
             rules={[
               { required: true },
-              { type: "number", min: 0, message: "Value cannot be negative" },
+              { type: "number", min: 0, message: "Giá trị không được âm" },
               {
                 validator: (_, value: number) =>
                   form.getFieldValue("type") !== "PERCENTAGE" || value <= 100
                     ? Promise.resolve()
-                    : Promise.reject(new Error("Percentage cannot exceed 100")),
+                    : Promise.reject(new Error("Mức giảm phần trăm không được vượt quá 100%")),
               },
             ]}
           >
             <InputNumber min={0} style={{ width: "100%" }} />
           </Form.Item>
-          <Form.Item name="min_order_value" label="Minimum order value">
+          <Form.Item name="min_order_value" label="Giá trị đơn hàng tối thiểu">
             <InputNumber min={0} style={{ width: "100%" }} />
           </Form.Item>
-          <Form.Item name="max_discount" label="Maximum discount (0 = unlimited)">
+          <Form.Item name="max_discount" label="Mức giảm tối đa (0 = không giới hạn)">
             <InputNumber min={0} style={{ width: "100%" }} />
           </Form.Item>
-          <Form.Item name="usage_limit" label="Total usage limit (0 = unlimited)">
+          <Form.Item name="usage_limit" label="Tổng lượt sử dụng (0 = không giới hạn)">
             <InputNumber min={0} precision={0} style={{ width: "100%" }} />
           </Form.Item>
-          <Form.Item name="per_user_limit" label="Per-customer usage limit (0 = unlimited)">
+          <Form.Item name="per_user_limit" label="Lượt sử dụng mỗi khách hàng (0 = không giới hạn)">
             <InputNumber min={0} precision={0} style={{ width: "100%" }} />
           </Form.Item>
-          <Form.Item name="start_date" label="Valid from" rules={[{ required: true }]}>
+          <Form.Item name="start_date" label="Có hiệu lực từ" rules={[{ required: true }]}>
             <Input type="datetime-local" />
           </Form.Item>
-          <Form.Item name="end_date" label="Valid until" rules={[{ required: true }]}>
+          <Form.Item name="end_date" label="Có hiệu lực đến" rules={[{ required: true }]}>
             <Input type="datetime-local" />
           </Form.Item>
-          <Form.Item name="is_active" label="Active" valuePropName="checked">
+          <Form.Item name="is_active" label="Đang hoạt động" valuePropName="checked">
             <Switch />
           </Form.Item>
         </Form>

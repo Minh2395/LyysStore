@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { WishlistToggleButton } from "@/components/users/content/users.content.wishlist";
 import "../../../static/css/products/products.content.material.css";
 
 interface Props {
@@ -120,24 +121,35 @@ export default function UsersContentMaterial({ slug }: Props) {
       {/* Products */}
       <section className={view === "grid" ? "products-grid" : "products-list"}>
         {sortedProducts.map((product) => (
-          <Link
-            key={product._id}
-            href={`/products/${product._id}`}
-            className="product-card"
-          >
-            <img
-              src={
-                product.image
-                  ? `${process.env.NEXT_PUBLIC_BACKEND_URL}${product.image}`
-                  : "/images/no-image.jpg"
-              }
-              alt={product.name}
-            />
-
-            <h3>{product.name}</h3>
-
-            <strong>{product.base_price.toLocaleString("vi-VN")}₫</strong>
-          </Link>
+          <article key={product._id} className="product-card">
+            <Link href={`/products/${product._id}`} className="product-card__image-link">
+              <img
+                src={
+                  product.image
+                    ? `${process.env.NEXT_PUBLIC_BACKEND_URL}${product.image}`
+                    : "/images/no-image.jpg"
+                }
+                alt={product.name}
+              />
+            </Link>
+            <div className="product-card__details">
+              <div className="product-card__name-row">
+                <Link href={`/products/${product._id}`} className="product-card__name-link">
+                  <h3>{product.name}</h3>
+                </Link>
+                <WishlistToggleButton
+                  product={{
+                    _id: product._id,
+                    name: product.name,
+                    base_price: Number(product.base_price ?? 0),
+                    slug: product.slug,
+                    image: product.image,
+                  }}
+                />
+              </div>
+              <strong>{product.base_price.toLocaleString("vi-VN")}₫</strong>
+            </div>
+          </article>
         ))}
       </section>
     </div>
