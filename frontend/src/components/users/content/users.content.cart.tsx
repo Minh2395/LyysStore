@@ -1,8 +1,16 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import Link from "next/link";
-import { Button } from "antd";
+import Image from "next/image";
+import { Alert, Button } from "antd";
 import type { ReactNode } from "react";
 import { useSession } from "next-auth/react";
 import "../../../static/css/users/users.content.cart.css";
@@ -41,8 +49,22 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | null>(null);
 
-const normalizeCartPayload = (payload: any) => {
-  const cart = payload?.data ?? payload;
+interface CartResponse {
+  items?: CartItem[];
+  total_quantity?: number;
+  total_price?: number;
+}
+
+const normalizeCartPayload = (payload: unknown) => {
+  const response =
+    typeof payload === "object" && payload !== null
+      ? (payload as { data?: unknown })
+      : {};
+  const rawCart = response.data ?? payload;
+  const cart =
+    typeof rawCart === "object" && rawCart !== null
+      ? (rawCart as CartResponse)
+      : {};
 
   return {
     items: Array.isArray(cart?.items) ? cart.items : [],
@@ -52,24 +74,31 @@ const normalizeCartPayload = (payload: any) => {
 };
 
 const getImageUrl = (image?: string) => {
-  if (!image) return "/images/no-image.jpg";
+  if (!image) return "/images/product-placeholder.svg";
 
   if (/^https?:\/\//i.test(image)) return image;
 
-  return `${process.env.NEXT_PUBLIC_BACKEND_URL}${image}`;
+  const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL?.replace(/\/$/, "");
+  const imagePath = image.startsWith("/") ? image : `/${image}`;
+  return backendUrl ? `${backendUrl}${imagePath}` : imagePath;
 };
 
 export const CartProvider = ({ children }: { children: ReactNode }) => {
   const { data: session, status } = useSession();
   const [items, setItems] = useState<CartItem[]>([]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const pendingAddsRef = useRef(0);
+  const addQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const cartMutationVersionRef = useRef(0);
 
-  const authToken =
+  const authToken = (
     session?.access_token ||
-    (session as any)?.user?.access_token ||
+    (session as { user?: { access_token?: string } } | null)?.user?.access_token ||
     (typeof window !== "undefined"
       ? localStorage.getItem("access_token") || localStorage.getItem("token")
-      : "");
+      : "") ||
+    ""
+  ).replace(/^Bearer\s+/i, "");
 
   const total_quantity = items.reduce((sum, item) => sum + item.quantity, 0);
   const total_price = items.reduce(
@@ -110,8 +139,10 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
       return;
     }
 
+    let active = true;
     const fetchCart = async () => {
       if (!authToken) return;
+      const requestVersion = cartMutationVersionRef.current;
 
       try {
         const res = await fetch(
@@ -127,7 +158,9 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
 
         if (res.ok) {
           const nextCart = normalizeCartPayload(payload);
-          setItems(nextCart.items);
+          if (active && requestVersion === cartMutationVersionRef.current) {
+            setItems(nextCart.items);
+          }
         }
       } catch (error) {
         console.error("FETCH CART ERROR:", error);
@@ -135,6 +168,9 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     };
 
     fetchCart();
+    return () => {
+      active = false;
+    };
   }, [authToken, status]);
 
   useEffect(() => {
@@ -145,7 +181,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     );
   }, [items]);
 
-  const syncCartFromResponse = (payload: any) => {
+  const syncCartFromResponse = (payload: unknown) => {
     const nextCart = normalizeCartPayload(payload);
     setItems(nextCart.items);
     setSelectedIds((prev) =>
@@ -158,9 +194,30 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const addToCart = async (item: CartItem) => {
-    if (!authToken) return;
+    const productId = item.product_id?._id;
+    if (!authToken || !productId || item.quantity < 1) {
+      throw new Error("A signed-in user and valid product are required.");
+    }
 
-    try {
+    cartMutationVersionRef.current += 1;
+    pendingAddsRef.current += 1;
+    setItems((currentItems) => {
+      const existing = currentItems.find(
+        (currentItem) => currentItem.product_id?._id === productId,
+      );
+
+      if (existing) {
+        return currentItems.map((currentItem) =>
+          currentItem.product_id?._id === productId
+            ? { ...currentItem, quantity: currentItem.quantity + item.quantity }
+            : currentItem,
+        );
+      }
+
+      return [...currentItems, item];
+    });
+
+    const request = addQueueRef.current.then(async () => {
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/v1/carts/add`,
         {
@@ -170,22 +227,46 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
             Authorization: `Bearer ${authToken}`,
           },
           body: JSON.stringify({
-            product_id: item.product_id?._id,
+            product_id: productId,
             quantity: item.quantity,
           }),
         },
       );
 
       const payload = await res.json().catch(() => null);
-
       if (!res.ok) {
-        console.error("ADD TO CART ERROR:", payload);
-        return;
+        throw new Error(
+          payload?.message || "Unable to add this product to your cart.",
+        );
       }
 
-      syncCartFromResponse(payload);
+      pendingAddsRef.current -= 1;
+      if (pendingAddsRef.current === 0) {
+        syncCartFromResponse(payload);
+      }
+    });
+    addQueueRef.current = request.then(
+      () => undefined,
+      () => undefined,
+    );
+
+    try {
+      await request;
     } catch (error) {
-      console.error("ADD TO CART ERROR:", error);
+      pendingAddsRef.current -= 1;
+      setItems((currentItems) =>
+        currentItems
+          .map((currentItem) =>
+            currentItem.product_id?._id === productId
+              ? {
+                  ...currentItem,
+                  quantity: currentItem.quantity - item.quantity,
+                }
+              : currentItem,
+          )
+          .filter((currentItem) => currentItem.quantity > 0),
+      );
+      throw error;
     }
   };
 
@@ -359,10 +440,7 @@ export const useCart = () => {
 export default function CartPage() {
   const {
     items,
-    total_price,
-    total_quantity,
     updateQuantity,
-    removeItem,
     removeMany,
     selectedIds,
     toggleSelectItem,
@@ -371,6 +449,7 @@ export default function CartPage() {
     selectedTotalQuantity,
     selectedSubtotal,
   } = useCart();
+  const canCheckout = items.length > 0 && selectedIds.length > 0;
 
   const handleIncrease = (item: CartItem) => {
     const productId = item.product_id?._id;
@@ -431,10 +510,17 @@ export default function CartPage() {
                       onChange={() => toggleSelectItem(productId)}
                     />
 
-                    <img
+                    <Image
                       src={getImageUrl(item.product_id?.image)}
                       alt={item.product_id?.name || "Product image"}
                       className="cart-image"
+                      width={84}
+                      height={84}
+                      unoptimized
+                      onError={(event) => {
+                        event.currentTarget.onerror = null;
+                        event.currentTarget.src = "/images/product-placeholder.svg";
+                      }}
                     />
 
                     <div className="cart-info">
@@ -512,11 +598,25 @@ export default function CartPage() {
                 <span>{selectedSubtotal.toLocaleString("vi-VN")}đ</span>
               </div>
 
-              <Link href="/orders" className="checkout-link">
-                <Button type="primary" className="checkout-btn">
+              {canCheckout ? (
+                <Link href="/orders" className="checkout-link">
+                  <Button type="primary" className="checkout-btn">
+                    Thanh toán
+                  </Button>
+                </Link>
+              ) : (
+                <Button type="primary" className="checkout-btn" disabled>
                   Thanh toán
                 </Button>
-              </Link>
+              )}
+              {!canCheckout && (
+                <Alert
+                  type="warning"
+                  showIcon
+                  message="Vui lòng chọn ít nhất một sản phẩm để thanh toán."
+                  style={{ marginTop: 12 }}
+                />
+              )}
 
               <div className="payment-methods">
                 <h4>Chấp nhận thanh toán</h4>

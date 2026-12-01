@@ -6,6 +6,7 @@ interface IAdminCardItem {
   title: string;
   value: string | number;
   description?: string;
+  tone?: "teal" | "blue" | "violet" | "orange";
 }
 
 interface Props {
@@ -17,12 +18,13 @@ const AdminCard = ({ items = [] }: Props) => {
     <Row gutter={[16, 16]}>
       {items.map((item, index) => (
         <Col key={index} xs={24} sm={12} md={8} lg={6}>
-          <Card bordered={false}>
-            <h3 style={{ margin: 0 }}>{item.title}</h3>
-            <h2 style={{ margin: "10px 0" }}>{item.value}</h2>
-            {item.description && (
-              <p style={{ color: "#888" }}>{item.description}</p>
-            )}
+          <Card
+            bordered={false}
+            className={`admin-metric-card admin-metric-card--${item.tone ?? "blue"}`}
+          >
+            <h3>{item.title}</h3>
+            <strong>{item.value}</strong>
+            {item.description && <p>{item.description}</p>}
           </Card>
         </Col>
       ))}

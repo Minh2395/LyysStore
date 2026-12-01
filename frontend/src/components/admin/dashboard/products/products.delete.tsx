@@ -28,14 +28,14 @@ const ProductsDelete = ({ open, setOpen, reloadTable, dataDelete }: IProps) => {
 
     if (!token) {
       notification.error({
-        message: "Missing token",
+        message: "Thiếu thông tin đăng nhập",
       });
       return;
     }
 
     if (!dataDelete?._id) {
       notification.error({
-        message: "Missing product",
+        message: "Thiếu thông tin sản phẩm",
       });
       return;
     }
@@ -52,16 +52,16 @@ const ProductsDelete = ({ open, setOpen, reloadTable, dataDelete }: IProps) => {
       });
 
       notification.success({
-        message: "Delete success",
-        description: `Product ${dataDelete.name} has been deleted`,
+        message: "Đã xóa sản phẩm",
+        description: `Sản phẩm ${dataDelete.name} đã được xóa.`,
       });
 
       setOpen(false);
       reloadTable?.();
     } catch (err: any) {
       notification.error({
-        message: "Delete failed",
-        description: err?.message || "Cannot delete product",
+        message: "Không thể xóa sản phẩm",
+        description: err?.message || "Vui lòng thử lại.",
       });
     } finally {
       setLoading(false);
@@ -70,20 +70,19 @@ const ProductsDelete = ({ open, setOpen, reloadTable, dataDelete }: IProps) => {
 
   return (
     <Modal
-      title="Delete Product"
+      title="Xóa sản phẩm"
       open={open}
       onCancel={() => setOpen(false)}
       footer={null}
       destroyOnClose
     >
       <div style={{ marginBottom: 16 }}>
-        Are you sure you want to delete product:
-        <b> {dataDelete?.name}</b>?
+        Bạn có chắc muốn xóa sản phẩm <b>{dataDelete?.name}</b> không?
       </div>
 
       <div style={{ display: "flex", gap: 10 }}>
         <Button onClick={() => setOpen(false)} style={{ flex: 1 }}>
-          Cancel
+          Hủy
         </Button>
 
         <Button
@@ -93,7 +92,7 @@ const ProductsDelete = ({ open, setOpen, reloadTable, dataDelete }: IProps) => {
           onClick={handleDelete}
           style={{ flex: 1 }}
         >
-          Delete
+          Xóa
         </Button>
       </div>
     </Modal>

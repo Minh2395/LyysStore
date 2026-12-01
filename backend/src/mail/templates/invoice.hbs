@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hóa đơn Lyys Store</title>
+  </head>
+  <body style="margin:0;background:#f6f7f9;color:#20242a;font-family:Arial,sans-serif">
+    <main style="box-sizing:border-box;max-width:640px;margin:24px auto;padding:32px;background:#fff;border:1px solid #e8eaed;border-radius:12px">
+      <header style="padding-bottom:20px;border-bottom:1px solid #e8eaed">
+        <p style="margin:0 0 8px;color:#98702d;font-size:13px;font-weight:bold;letter-spacing:1px">LYYS STORE</p>
+        <h1 style="margin:0;font-size:24px">Cảm ơn bạn đã mua hàng</h1>
+      </header>
+
+      <p>Xin chào {{customerName}},</p>
+      <p>Đơn hàng của bạn đã được ghi nhận. Thông tin hóa đơn:</p>
+
+      <table role="presentation" style="width:100%;margin:20px 0;border-collapse:collapse">
+        <tr><td style="padding:6px 0;color:#68707a">Mã hóa đơn</td><td style="padding:6px 0;text-align:right;font-weight:bold">{{invoiceNumber}}</td></tr>
+        <tr><td style="padding:6px 0;color:#68707a">Mã đơn hàng</td><td style="padding:6px 0;text-align:right">{{orderCode}}</td></tr>
+        <tr><td style="padding:6px 0;color:#68707a">Thanh toán</td><td style="padding:6px 0;text-align:right">{{paymentMethod}} · {{paymentStatus}}</td></tr>
+      </table>
+
+      <h2 style="margin:24px 0 12px;font-size:17px">Sản phẩm</h2>
+      <table role="presentation" style="width:100%;border-collapse:collapse">
+        {{#each items}}
+          <tr>
+            <td style="padding:10px 0;border-bottom:1px solid #edf0f2">{{productName}} × {{quantity}}</td>
+            <td style="padding:10px 0;border-bottom:1px solid #edf0f2;text-align:right;white-space:nowrap">{{totalPrice}} ₫</td>
+          </tr>
+        {{/each}}
+      </table>
+
+      <table role="presentation" style="width:100%;margin-top:16px;border-collapse:collapse">
+        <tr><td style="padding:5px 0;color:#68707a">Tạm tính</td><td style="padding:5px 0;text-align:right">{{subtotal}} ₫</td></tr>
+        <tr><td style="padding:5px 0;color:#68707a">Giảm giá</td><td style="padding:5px 0;text-align:right">-{{discount}} ₫</td></tr>
+        <tr><td style="padding:5px 0;color:#68707a">Phí giao hàng</td><td style="padding:5px 0;text-align:right">{{shippingFee}} ₫</td></tr>
+        <tr><td style="padding:12px 0;border-top:1px solid #e8eaed;font-size:17px;font-weight:bold">Tổng cộng</td><td style="padding:12px 0;border-top:1px solid #e8eaed;text-align:right;font-size:17px;font-weight:bold">{{total}} ₫</td></tr>
+      </table>
+
+      <h2 style="margin:24px 0 8px;font-size:17px">Thông tin giao hàng</h2>
+      <p style="margin:0;line-height:1.6">{{receiverName}}<br />{{address}}</p>
+      <p style="margin:28px 0 0;color:#68707a;font-size:13px">Lyys Store · Email này được gửi tự động để xác nhận hóa đơn của bạn.</p>
+    </main>
+  </body>
+</html>

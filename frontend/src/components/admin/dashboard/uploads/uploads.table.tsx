@@ -64,8 +64,8 @@ export default function UploadTable() {
       setPages(pageResponse.data);
     } catch (error) {
       notification.error({
-        message: "Could not load media",
-        description: error instanceof Error ? error.message : "Request failed",
+        message: "Không thể tải thư viện hình ảnh",
+        description: error instanceof Error ? error.message : "Yêu cầu thất bại.",
       });
     } finally {
       setLoading(false);
@@ -79,14 +79,14 @@ export default function UploadTable() {
   const uploadSelected = async () => {
     if (!session?.access_token) return;
     if (!entityId) {
-      notification.warning({ message: "Select a product or page first" });
+      notification.warning({ message: "Vui lòng chọn sản phẩm hoặc trang trước." });
       return;
     }
     const files = fileList
       .map((item) => item.originFileObj)
       .filter((file): file is NonNullable<typeof file> => Boolean(file));
     if (!files.length) {
-      notification.warning({ message: "Choose an image file or folder first" });
+      notification.warning({ message: "Vui lòng chọn tệp ảnh hoặc thư mục trước." });
       return;
     }
     const body = new FormData();
@@ -110,12 +110,12 @@ export default function UploadTable() {
         });
       }
       setFileList([]);
-      notification.success({ message: `Uploaded ${response.data.length} image(s)` });
+      notification.success({ message: `Đã tải lên ${response.data.length} hình ảnh.` });
       await loadData();
     } catch (error) {
       notification.error({
-        message: "Upload failed",
-        description: error instanceof Error ? error.message : "Request failed",
+        message: "Tải hình ảnh lên thất bại",
+        description: error instanceof Error ? error.message : "Yêu cầu thất bại.",
       });
     } finally {
       setLoading(false);
@@ -125,22 +125,22 @@ export default function UploadTable() {
   const entities = entityType === "PRODUCT" ? products : pages;
   const columns = [
     {
-      title: "Preview",
+      title: "Xem trước",
       render: (_: unknown, record: IUpload) => (
         <Image width={56} height={56} src={`${backend}${record.url}`} alt="" style={{ objectFit: "cover" }} />
       ),
     },
-    { title: "URL", dataIndex: "url" },
-    { title: "Assigned to", render: (_: unknown, record: IUpload) => `${record.entity_type} / ${record.entity_id}` },
-    { title: "Size", dataIndex: "size", render: (size: number) => `${(size / 1024).toFixed(1)} KB` },
-    { title: "Uploaded", dataIndex: "createdAt", render: (value: string) => new Date(value).toLocaleString() },
+    { title: "Đường dẫn", dataIndex: "url" },
+    { title: "Gắn với", render: (_: unknown, record: IUpload) => `${record.entity_type === "PRODUCT" ? "Sản phẩm" : "Trang"} / ${record.entity_id}` },
+    { title: "Dung lượng", dataIndex: "size", render: (size: number) => `${(size / 1024).toFixed(1)} KB` },
+    { title: "Ngày tải lên", dataIndex: "createdAt", render: (value: string) => new Date(value).toLocaleString("vi-VN") },
   ];
 
   return (
     <>
-      <Typography.Title level={3}>Images & Media</Typography.Title>
+      <Typography.Title level={3}>Hình ảnh và phương tiện</Typography.Title>
       <Typography.Paragraph>
-        Upload one image or select a folder. Page uploads also replace the selected page banner.
+        Tải lên một hình ảnh hoặc chọn cả thư mục. Ảnh tải lên cho trang sẽ thay thế ảnh bìa hiện tại.
       </Typography.Paragraph>
       <Space wrap style={{ marginBottom: 16 }}>
         <Select
@@ -150,14 +150,14 @@ export default function UploadTable() {
             setEntityId(undefined);
           }}
           options={[
-            { value: "PRODUCT", label: "Product image" },
-            { value: "PAGE", label: "Page banner / image" },
+            { value: "PRODUCT", label: "Ảnh sản phẩm" },
+            { value: "PAGE", label: "Ảnh bìa / ảnh trang" },
           ]}
         />
         <Select
           showSearch
           optionFilterProp="label"
-          placeholder={`Select ${entityType === "PRODUCT" ? "product" : "page"}`}
+          placeholder={`Chọn ${entityType === "PRODUCT" ? "sản phẩm" : "trang"}`}
           value={entityId}
           onChange={setEntityId}
           options={entities.map((entity) => ({
@@ -176,7 +176,7 @@ export default function UploadTable() {
             return true;
           }}
         >
-          <Button icon={<UploadOutlined />}>Select files</Button>
+          <Button icon={<UploadOutlined />}>Chọn tệp</Button>
         </Upload>
         <Upload
           directory
@@ -190,10 +190,10 @@ export default function UploadTable() {
             ])
           }
         >
-          <Button>Select folder</Button>
+          <Button>Chọn thư mục</Button>
         </Upload>
         <Button type="primary" loading={loading} onClick={uploadSelected}>
-          Upload selected ({fileList.length})
+          Tải lên mục đã chọn ({fileList.length})
         </Button>
       </Space>
       <Table

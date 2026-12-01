@@ -5,6 +5,8 @@ import AdminFooter from "@/components/admin/layout/admin.footer";
 import AdminHeader from "@/components/admin/layout/admin.header";
 import AdminSideBar from "@/components/admin/layout/admin.sidebar";
 import { AdminContextProvider, useAdminContext } from "@/library/admin.context";
+import { ConfigProvider, theme as antdTheme } from "antd";
+import viVN from "antd/locale/vi_VN";
 
 import "@/static/css/admin/admin.layout.css";
 
@@ -13,22 +15,30 @@ const AdminLayoutContent = ({
 }: Readonly<{
   children: React.ReactNode;
 }>) => {
-  const { collapseMenu } = useAdminContext();
+  const { collapseMenu, theme } = useAdminContext();
 
   return (
-    <div className="admin-layout">
-      <div
-        className={`admin-layout__sidebar ${collapseMenu ? "collapsed" : ""}`}
-      >
-        <AdminSideBar />
-      </div>
+    <ConfigProvider
+      locale={viVN}
+      theme={{
+        algorithm:
+          theme === "dark" ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
+      }}
+    >
+      <div className="admin-layout" data-admin-theme={theme}>
+        <div
+          className={`admin-layout__sidebar ${collapseMenu ? "collapsed" : ""}`}
+        >
+          <AdminSideBar />
+        </div>
 
-      <div className={`admin-layout__main ${collapseMenu ? "collapsed" : ""}`}>
-        <AdminHeader />
-        <AdminContent>{children}</AdminContent>
-        <AdminFooter />
+        <div className={`admin-layout__main ${collapseMenu ? "collapsed" : ""}`}>
+          <AdminHeader />
+          <AdminContent>{children}</AdminContent>
+          <AdminFooter />
+        </div>
       </div>
-    </div>
+    </ConfigProvider>
   );
 };
 

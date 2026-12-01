@@ -72,7 +72,7 @@ const ProductsTable = () => {
       setTotal(list.length);
     } catch (err: any) {
       notification.error({
-        message: "System error",
+        message: "Lỗi hệ thống",
         description: err?.message,
       });
     } finally {
@@ -92,7 +92,7 @@ const ProductsTable = () => {
 
   const columns = [
     {
-      title: "Image",
+      title: "Hình ảnh",
       width: 100,
       dataIndex: "image",
       render: (image: string, record: IProduct) => (
@@ -111,40 +111,40 @@ const ProductsTable = () => {
     },
 
     {
-      title: "Name",
+      title: "Tên sản phẩm",
       dataIndex: "name",
     },
 
     {
-      title: "Slug",
+      title: "Đường dẫn",
       dataIndex: "slug",
     },
 
     {
-      title: "Category",
+      title: "Danh mục",
       render: (_: any, record: IProduct) => record.category_id?.name || "-",
     },
 
     {
-      title: "Price",
+      title: "Giá bán",
       dataIndex: "base_price",
       width: 150,
       render: (price: number) => `${price.toLocaleString("vi-VN")} ₫`,
     },
 
     {
-      title: "Status",
+      title: "Trạng thái",
       width: 120,
       render: (_: any, record: IProduct) => {
         switch (record.status) {
           case "ACTIVE":
-            return <Tag color="green">ACTIVE</Tag>;
+            return <Tag color="green">Đang kinh doanh</Tag>;
 
           case "INACTIVE":
-            return <Tag color="red">INACTIVE</Tag>;
+            return <Tag color="red">Ngừng kinh doanh</Tag>;
 
           case "DRAFT":
-            return <Tag color="gold">DRAFT</Tag>;
+            return <Tag color="gold">Bản nháp</Tag>;
 
           default:
             return <Tag>{record.status}</Tag>;
@@ -153,7 +153,7 @@ const ProductsTable = () => {
     },
 
     {
-      title: "Created",
+      title: "Ngày tạo",
       width: 140,
       render: (_: any, record: IProduct) =>
         record.createdAt
@@ -162,12 +162,12 @@ const ProductsTable = () => {
     },
 
     {
-      title: "Action",
+      title: "Thao tác",
       width: 250,
       render: (_: any, record: IProduct) => (
         <Space>
           <Button type="link" href={`/dashboard/products/${record._id}`}>
-            View
+            Xem
           </Button>
 
           <Button
@@ -177,7 +177,7 @@ const ProductsTable = () => {
               setDataUpdate(record);
             }}
           >
-            Edit
+            Sửa
           </Button>
 
           <Button
@@ -188,7 +188,7 @@ const ProductsTable = () => {
               setDataDelete(record);
             }}
           >
-            Delete
+            Xóa
           </Button>
         </Space>
       ),
@@ -211,11 +211,11 @@ const ProductsTable = () => {
             fontWeight: 600,
           }}
         >
-          Manager Products
+          Quản lý sản phẩm
         </span>
 
         <Button type="primary" onClick={() => setOpenCreate(true)}>
-          Create Product
+          Tạo sản phẩm
         </Button>
       </div>
 

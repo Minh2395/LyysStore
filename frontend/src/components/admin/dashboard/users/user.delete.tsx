@@ -28,14 +28,14 @@ const UserDelete = ({ open, setOpen, reloadTable, dataDelete }: IProps) => {
 
     if (!token) {
       notification.error({
-        message: "Missing token",
+        message: "Thiếu thông tin đăng nhập",
       });
       return;
     }
 
     if (!dataDelete?._id) {
       notification.error({
-        message: "Missing user",
+        message: "Thiếu thông tin người dùng",
       });
       return;
     }
@@ -52,16 +52,16 @@ const UserDelete = ({ open, setOpen, reloadTable, dataDelete }: IProps) => {
       });
 
       notification.success({
-        message: "Delete success",
-        description: `User ${dataDelete.name} has been deleted`,
+        message: "Đã xóa người dùng",
+        description: `Người dùng ${dataDelete.name} đã được xóa.`,
       });
 
       setOpen(false);
       reloadTable?.();
     } catch (err: any) {
       notification.error({
-        message: "Delete failed",
-        description: err?.message || "Cannot delete user",
+        message: "Không thể xóa người dùng",
+        description: err?.message || "Vui lòng thử lại.",
       });
     } finally {
       setLoading(false);
@@ -70,20 +70,19 @@ const UserDelete = ({ open, setOpen, reloadTable, dataDelete }: IProps) => {
 
   return (
     <Modal
-      title="Delete User"
+      title="Xóa người dùng"
       open={open}
       onCancel={() => setOpen(false)}
       footer={null}
       destroyOnClose
     >
       <div style={{ marginBottom: 16 }}>
-        Are you sure you want to delete user:
-        <b> {dataDelete?.name}</b>?
+        Bạn có chắc muốn xóa người dùng <b>{dataDelete?.name}</b> không?
       </div>
 
       <div style={{ display: "flex", gap: 10 }}>
         <Button onClick={() => setOpen(false)} style={{ flex: 1 }}>
-          Cancel
+          Hủy
         </Button>
 
         <Button
@@ -93,7 +92,7 @@ const UserDelete = ({ open, setOpen, reloadTable, dataDelete }: IProps) => {
           onClick={handleDelete}
           style={{ flex: 1 }}
         >
-          Delete
+          Xóa
         </Button>
       </div>
     </Modal>

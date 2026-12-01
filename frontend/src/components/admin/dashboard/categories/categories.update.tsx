@@ -42,7 +42,7 @@ const CategoryUpdate = ({ open, setOpen, reloadTable, dataUpdate }: IProps) => {
 
     if (!token || !dataUpdate?._id) {
       notification.error({
-        message: "Missing data",
+        message: "Thiếu thông tin danh mục",
       });
       return;
     }
@@ -64,16 +64,16 @@ const CategoryUpdate = ({ open, setOpen, reloadTable, dataUpdate }: IProps) => {
       });
 
       notification.success({
-        message: "Update success",
-        description: `Category ${name} updated successfully`,
+        message: "Cập nhật thành công",
+        description: `Đã cập nhật danh mục ${name}`,
       });
 
       setOpen(false);
       reloadTable?.();
     } catch (err: any) {
       notification.error({
-        message: "Update failed",
-        description: err?.message || "Cannot update category",
+        message: "Không thể cập nhật danh mục",
+        description: err?.message || "Vui lòng thử lại.",
       });
     } finally {
       setLoading(false);
@@ -82,7 +82,7 @@ const CategoryUpdate = ({ open, setOpen, reloadTable, dataUpdate }: IProps) => {
 
   return (
     <Modal
-      title="Update Category"
+      title="Cập nhật danh mục"
       open={open}
       onCancel={() => setOpen(false)}
       footer={null}
@@ -92,13 +92,13 @@ const CategoryUpdate = ({ open, setOpen, reloadTable, dataUpdate }: IProps) => {
         <Input
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Category name"
+          placeholder="Tên danh mục"
         />
 
         <Input
           value={slug}
           onChange={(e) => setSlug(e.target.value)}
-          placeholder="Slug"
+          placeholder="Đường dẫn"
         />
 
         <Input
@@ -115,13 +115,13 @@ const CategoryUpdate = ({ open, setOpen, reloadTable, dataUpdate }: IProps) => {
 
             setSortOrder(value);
           }}
-          placeholder="Sort order"
+          placeholder="Thứ tự sắp xếp"
         />
       </div>
 
       <div style={{ display: "flex", gap: 10, marginTop: 15 }}>
         <Button onClick={() => setOpen(false)} style={{ flex: 1 }}>
-          Cancel
+          Hủy
         </Button>
 
         <Button
@@ -130,7 +130,7 @@ const CategoryUpdate = ({ open, setOpen, reloadTable, dataUpdate }: IProps) => {
           onClick={handleUpdate}
           style={{ flex: 1 }}
         >
-          Update
+          Cập nhật
         </Button>
       </div>
     </Modal>

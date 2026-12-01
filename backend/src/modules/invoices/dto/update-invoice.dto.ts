@@ -1,4 +1,7 @@
-import { PartialType } from '@nestjs/mapped-types';
-import { CreateInvoiceDto } from './create-invoice.dto';
+import { IsEnum } from 'class-validator';
+import { PaymentStatus } from '../../../database/entities';
 
-export class UpdateInvoiceDto extends PartialType(CreateInvoiceDto) {}
+export class UpdateInvoiceDto {
+  @IsEnum(PaymentStatus)
+  payment_status: PaymentStatus;
+}

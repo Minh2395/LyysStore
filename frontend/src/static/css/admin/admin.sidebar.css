@@ -67,13 +67,18 @@
 
 .admin-sidebar .ant-menu-item:hover,
 .admin-sidebar .ant-menu-submenu-title:hover {
-  background: #f5f5f5 !important;
+  background: #effaf9 !important;
 }
 
 .admin-sidebar .ant-menu-item-selected {
-  background: #e6f4ff !important;
-  color: #1677ff !important;
+  background: #e5f7f5 !important;
+  color: #087e8b !important;
   font-weight: 600;
+}
+
+.admin-sidebar .ant-menu-item-selected .anticon,
+.admin-sidebar .ant-menu-item-selected a {
+  color: #087e8b !important;
 }
 
 .admin-sidebar .ant-menu-item-selected::after {

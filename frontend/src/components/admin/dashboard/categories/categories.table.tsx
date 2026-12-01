@@ -75,7 +75,7 @@ const CategoryTable = () => {
       setCategories(parentCategories);
     } catch (err: any) {
       notification.error({
-        message: "System error",
+        message: "Lỗi hệ thống",
         description: err?.message,
       });
     } finally {
@@ -107,12 +107,12 @@ const CategoryTable = () => {
 
   const columns = [
     {
-      title: "ID",
+      title: "Mã",
       dataIndex: "id",
       width: 120,
     },
     {
-      title: "Name",
+      title: "Tên danh mục",
       render: (_: any, record: ICategory) => (
         <span
           style={{
@@ -124,35 +124,35 @@ const CategoryTable = () => {
       ),
     },
     {
-      title: "Slug",
+      title: "Đường dẫn",
       dataIndex: "slug",
     },
     {
-      title: "Parent",
+      title: "Danh mục cha",
       render: (_: any, record: ICategory) => record.parent_id?.name || "-",
     },
     {
-      title: "Sort",
+      title: "Thứ tự",
       dataIndex: "sort_order",
       width: 100,
     },
     {
-      title: "Status",
+      title: "Trạng thái",
       width: 120,
       render: (_: any, record: ICategory) =>
         record.is_active ? (
-          <Tag color="green">Active</Tag>
+          <Tag color="green">Đang hoạt động</Tag>
         ) : (
-          <Tag color="red">Inactive</Tag>
+          <Tag color="red">Ngừng hoạt động</Tag>
         ),
     },
     {
-      title: "Action",
+      title: "Thao tác",
       width: 250,
       render: (_: any, record: ICategory) => (
         <Space>
           <Button type="link" href={`/dashboard/categories/${record._id}`}>
-            View Children
+            Xem danh mục con
           </Button>
 
           <Button
@@ -162,7 +162,7 @@ const CategoryTable = () => {
               setDataUpdate(record);
             }}
           >
-            Edit
+            Sửa
           </Button>
 
           <Button
@@ -173,7 +173,7 @@ const CategoryTable = () => {
               setDataDelete(record);
             }}
           >
-            Delete
+            Xóa
           </Button>
         </Space>
       ),
@@ -196,11 +196,11 @@ const CategoryTable = () => {
             fontWeight: 600,
           }}
         >
-          Manager Categories
+          Quản lý danh mục
         </span>
 
         <Button type="primary" onClick={() => setOpenCreate(true)}>
-          Create Category
+          Tạo danh mục
         </Button>
       </div>
 

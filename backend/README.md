@@ -57,6 +57,16 @@ schema.
 - `POST /api/v1/coupons/validate` validates a voucher for a non-negative
   subtotal. `POST /api/v1/orders` recalculates product prices, coupon limits,
   discounts, and the final total from the authenticated user's active cart.
+  Checkout accepts optional `selected_product_ids`; only those active-cart
+  products are ordered and removed. It creates an invoice and payment record in
+  the same transaction, then emails the invoice to the account email address.
+- Admin/staff `GET /api/v1/invoices` supports `payment_status` and
+  `payment_method` filters. `GET /api/v1/invoices/:id` is limited to the invoice
+  owner or staff, and `PATCH /api/v1/invoices/:id/payment-status` updates the
+  payment and corresponding order payment status.
+- Authenticated `GET /api/v1/wishlist`, `POST /api/v1/wishlist` (body:
+  `product_id`), and `DELETE /api/v1/wishlist/:productId` manage the current
+  user's saved products.
 - `GET`/`POST`/`PATCH`/`DELETE /api/v1/coupons` provide admin CRUD.
 - `POST /api/v1/uploads/files` accepts up to 50 image files (10 MB each) and
   associates them with a product or page. A page upload also sets its banner
@@ -66,3 +76,39 @@ The `per_user_limit`, page access, and banner fields are added to the existing
 TypeORM entities. Local development updates them through schema synchronization;
 production deployments must apply an equivalent database migration before
 deploying this code.
+
+Invoice emails use `MAIL_USER`, `MAIL_PASSWORD`, and the SMTP settings in
+`.env` (`SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, and optional `MAIL_FROM`).
+Templates are loaded relative to the compiled mail module; Nest copies
+`src/mail/templates` into `dist/mail/templates` during a build. Checkout
+succeeds if delivery fails; the backend logs the delivery failure. The
+frontend can generate bank transfer QR codes with the
+optional `NEXT_PUBLIC_VIETQR_BANK_ID`, `NEXT_PUBLIC_VIETQR_ACCOUNT_NUMBER`, and
+`NEXT_PUBLIC_VIETQR_ACCOUNT_NAME` values. Without these values, the displayed
+QR contains the unique invoice code, order code, and exact amount but does not
+identify a receiving bank account. `NEXT_PUBLIC_MOMO_PAYMENT_URL` can point to
+a hosted MoMo checkout URL that accepts `amount`, `orderId`, and `orderInfo`
+query parameters; without it, the MoMo QR is a unique invoice reference rather
+than a payable gateway code.
+
+## Product reviews and likes
+
+Product reviews are tied to the authenticated user and product. Ratings must be
+between 1 and 5, and review text must contain 2–2000 characters. Each user may
+submit one review per product. Product hearts and review likes are stored
+separately with unique user/entity indexes.
+
+- `GET /api/v1/reviews/product/:productId` is public and returns approved
+  reviews, author names, average rating, and product heart counts. An optional
+  bearer token adds the current user's like state.
+- `POST /api/v1/reviews` creates a review for the authenticated user.
+- `POST /api/v1/reviews/product/:productId/like` toggles a product heart.
+- `POST /api/v1/reviews/:id/like` toggles a review like.
+- `GET /api/v1/reviews`, `PATCH /api/v1/reviews/:id`, and
+  `DELETE /api/v1/reviews/:id` are limited to admin/staff users. Updating
+  `is_approved` controls whether a review is shown publicly.
+
+The review approval field and `product_likes` / `review_likes` tables are
+TypeORM entities. Local development creates them when schema synchronization is
+enabled; production deployments must apply an equivalent database migration
+before enabling the new endpoints.

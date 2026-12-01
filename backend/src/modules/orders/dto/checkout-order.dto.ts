@@ -1,4 +1,12 @@
-import { IsEnum, IsOptional, IsString, MaxLength } from 'class-validator';
+import {
+  ArrayUnique,
+  IsArray,
+  IsEnum,
+  IsOptional,
+  IsString,
+  Matches,
+  MaxLength,
+} from 'class-validator';
 import { PaymentMethod } from '../../../database/entities';
 
 export class CheckoutOrderDto {
@@ -37,4 +45,10 @@ export class CheckoutOrderDto {
   @IsString()
   @MaxLength(255)
   coupon_code?: string;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayUnique()
+  @Matches(/^[a-f\d]{24}$/i, { each: true })
+  selected_product_ids?: string[];
 }
