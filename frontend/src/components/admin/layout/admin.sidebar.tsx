@@ -11,6 +11,7 @@ import {
   PictureOutlined,
   BarChartOutlined,
   BankOutlined,
+  FileTextOutlined,
 } from "@ant-design/icons";
 
 import { useAdminContext } from "@/library/admin.context";
@@ -29,14 +30,16 @@ const AdminSideBar = () => {
 
   // ===== ACTIVE ROUTE HANDLER (scalable)
   const getSelectedKey = () => {
-    if (pathname.startsWith("/dashboard")) return ["dashboard"];
     if (pathname.startsWith("/dashboard/users")) return ["users"];
     if (pathname.startsWith("/dashboard/categories")) return ["categories"];
     if (pathname.startsWith("/dashboard/products")) return ["products"];
+    if (pathname.startsWith("/dashboard/coupons")) return ["coupons"];
+    if (pathname.startsWith("/dashboard/pages")) return ["pages"];
     if (pathname.startsWith("/dashboard/orders")) return ["orders"];
     if (pathname.startsWith("/dashboard/branches")) return ["branches"];
     if (pathname.startsWith("/dashboard/media")) return ["media"];
     if (pathname.startsWith("/dashboard/analytics")) return ["analytics"];
+    if (pathname === "/dashboard") return ["dashboard"];
     return [];
   };
 
@@ -71,6 +74,16 @@ const AdminSideBar = () => {
           key: "products",
           label: <Link href="/dashboard/products">Products</Link>,
           icon: <TagsOutlined />,
+        },
+        {
+          key: "coupons",
+          label: <Link href="/dashboard/coupons">Coupons</Link>,
+          icon: <TagsOutlined />,
+        },
+        {
+          key: "pages",
+          label: <Link href="/dashboard/pages">Pages & Permissions</Link>,
+          icon: <FileTextOutlined />,
         },
 
         // ORDERS (theo user)

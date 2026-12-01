@@ -109,7 +109,9 @@ export class CategoriesService {
 
     return categories.map((category) => ({
       ...category,
-      parent_id: parentMap.get(category.parent_id) ?? category.parent_id,
+      parent_id: category.parent_id
+        ? (parentMap.get(category.parent_id) ?? category.parent_id)
+        : null,
     }));
   }
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -20,53 +20,82 @@ interface ProductDetailsProps {
   product: any;
 }
 
+type CategoryReference =
+  | string
+  | {
+      _id?: string;
+      id?: string;
+      name?: string;
+      slug?: string;
+      parent_id?: string | { _id?: string } | null;
+    }
+  | null;
+
 type ProductCardItem = {
   _id?: string;
   id?: string;
   slug?: string;
   name?: string;
-  image?: string;
+  description?: string;
+  image?: string | null;
   base_price?: number | string;
+  status?: string;
+  category_id?: CategoryReference;
+  category?: CategoryReference;
+  tags?: string[];
 };
 
-const getProductId = (item?: ProductCardItem | any) =>
+type CategoryItem = {
+  _id?: string;
+  id?: string;
+  name?: string;
+  slug?: string;
+  parent_id?: string | { _id?: string } | null;
+};
+
+const getProductId = (item?: ProductCardItem) =>
   item?._id || item?.id || item?.slug || "";
 
-const getProductIdentity = (item?: ProductCardItem | any) => {
+const getProductIdentity = (item?: ProductCardItem) => {
   const id = getProductId(item);
   return id || item?.name || "";
 };
 
-const normalizeProducts = (value: unknown) =>
-  Array.isArray(value) ? value.filter(Boolean) : [];
-
-const getCategoryId = (item?: ProductCardItem | any) => {
-  const category = item?.category_id;
-
-  if (typeof category === "string") {
-    return category;
-  }
-
-  if (category && typeof category === "object") {
-    return category?._id || category?.id || "";
-  }
-
-  return item?.category?.id || item?.category?.slug || "";
+const getCategory = (item?: ProductCardItem) => {
+  const category = item?.category_id ?? item?.category;
+  return typeof category === "object" ? category : null;
 };
 
-const getProductHref = (item?: ProductCardItem | any) => {
+const getCategoryId = (item?: ProductCardItem) => {
+  const category = item?.category_id ?? item?.category;
+  if (typeof category === "string") return category;
+  return category?._id || category?.id || "";
+};
+
+const getCategorySlug = (item?: ProductCardItem) =>
+  getCategory(item)?.slug || "";
+
+const getProductHref = (item?: ProductCardItem) => {
   const id = getProductId(item);
   return id ? `/products/${id}` : "#";
 };
 
-const getProductImageSrc = (item?: ProductCardItem | any) =>
-  item?.image
+const getProductImageSrc = (item?: ProductCardItem) =>
+  item?.image && /^https?:\/\//i.test(item.image)
+    ? item.image
+    : item?.image
     ? `${process.env.NEXT_PUBLIC_BACKEND_URL}${item.image}`
     : "/images/no-image.jpg";
 
 function ProductCard({ item, href }: { item: ProductCardItem; href: string }) {
   const imageSrc = getProductImageSrc(item);
   const price = Number(item?.base_price ?? 0) || 0;
+  const statusLabel =
+    item.status === "ACTIVE"
+      ? "Đang kinh doanh"
+      : item.status === "DRAFT"
+        ? "Sắp ra mắt"
+        : "Tạm ngừng";
 
   return (
     <Link href={href} className="related-card">
@@ -92,10 +121,134 @@ function ProductCard({ item, href }: { item: ProductCardItem; href: string }) {
         </p>
 
         <span>{price.toLocaleString("vi-VN")} ₫</span>
+        <small
+          className={`related-status status-${item.status?.toLowerCase() || "unknown"}`}
+        >
+          {statusLabel}
+        </small>
       </div>
     </Link>
   );
 }
+
+function RecommendationSection({
+  title,
+  products,
+  loading,
+  error,
+  emptyMessage,
+}: {
+  title: string;
+  products: ProductCardItem[];
+  loading: boolean;
+  error: boolean;
+  emptyMessage: string;
+}) {
+  return (
+    <section className="recommendation-section" aria-label={title}>
+      <h2>{title}</h2>
+      {loading ? (
+        <div className="related-list" aria-label={`Đang tải ${title}`}>
+          {Array.from({ length: 4 }, (_, index) => (
+            <div className="related-skeleton" key={index} aria-hidden="true">
+              <div className="related-skeleton-image" />
+              <div className="related-skeleton-line" />
+              <div className="related-skeleton-line short" />
+            </div>
+          ))}
+        </div>
+      ) : products.length ? (
+        <div className="related-list">
+          {products.map((item, index) => (
+            <ProductCard
+              key={getProductId(item) || `${title}-${index}`}
+              item={item}
+              href={getProductHref(item)}
+            />
+          ))}
+        </div>
+      ) : (
+        <p className="recommendation-empty" role="status">
+          {error ? "Không thể tải gợi ý sản phẩm lúc này." : emptyMessage}
+        </p>
+      )}
+    </section>
+  );
+}
+
+const getParentCategoryId = (category?: CategoryItem | null) => {
+  const parent = category?.parent_id;
+  return typeof parent === "string" ? parent : parent?._id || "";
+};
+
+const isLensProduct = (
+  item: ProductCardItem,
+  categoriesById: Map<string, CategoryItem>,
+) => {
+  const categoryId = getCategoryId(item);
+  const category = categoriesById.get(categoryId);
+  const categorySlug = category?.slug || getCategorySlug(item);
+  const lensCategorySlugs = new Set([
+    "trong-kinh",
+    "prescription",
+    "blue-light",
+    "photochromic",
+    "progressive",
+    "thin",
+  ]);
+  if (
+    lensCategorySlugs.has(categorySlug) ||
+    category?.name?.toLowerCase().startsWith("tròng")
+  ) {
+    return true;
+  }
+  const parentId = getParentCategoryId(category);
+  return categoriesById.get(parentId)?.slug === "trong-kinh";
+};
+
+const productTokens = (
+  item: ProductCardItem,
+  categoriesById: Map<string, CategoryItem>,
+) => {
+  const category = categoriesById.get(getCategoryId(item));
+  const text = [
+    item.name,
+    item.slug,
+    item.description,
+    ...(item.tags || []),
+    category?.name,
+    category?.slug,
+    getCategory(item)?.name,
+    getCategorySlug(item),
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .toLowerCase();
+  const ignored = new Set([
+    "kinh",
+    "gong",
+    "form",
+    "thoi",
+    "trang",
+    "thiet",
+    "ke",
+    "phu",
+    "hop",
+    "hang",
+    "ngay",
+    "su",
+    "dung",
+    "giup",
+  ]);
+  return new Set(
+    text
+      .split(/[^a-z0-9]+/)
+      .filter((token) => token.length > 2 && !ignored.has(token)),
+  );
+};
 
 export default function UsersProductDetails({ product }: ProductDetailsProps) {
   const images =
@@ -110,7 +263,11 @@ export default function UsersProductDetails({ product }: ProductDetailsProps) {
   const [mainImage, setMainImage] = useState(images[0]);
   const [quantity, setQuantity] = useState(1);
   const [zoom, setZoom] = useState(false);
-  const [relatedProducts, setRelatedProducts] = useState<ProductCardItem[]>([]);
+  const [sameCategoryProducts, setSameCategoryProducts] = useState<ProductCardItem[]>([]);
+  const [suitableProducts, setSuitableProducts] = useState<ProductCardItem[]>([]);
+  const [lensProducts, setLensProducts] = useState<ProductCardItem[]>([]);
+  const [recommendationsLoading, setRecommendationsLoading] = useState(true);
+  const [recommendationsError, setRecommendationsError] = useState(false);
   const { data: session, status } = useSession();
   const router = useRouter();
 
@@ -124,19 +281,17 @@ export default function UsersProductDetails({ product }: ProductDetailsProps) {
   useEffect(() => {
     let isActive = true;
 
-    const loadRelatedProducts = async () => {
+    const loadRecommendations = async () => {
+      setRecommendationsLoading(true);
+      setRecommendationsError(false);
       try {
-        const res = await fetch(
+        const response = await fetch(
           `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/v1/products`,
           { cache: "no-store" },
         );
-
-        if (!res.ok) {
-          return;
-        }
-
-        const data = await res.json();
-        const products = Array.isArray(data?.data)
+        if (!response.ok) throw new Error("Unable to load recommendations");
+        const data = await response.json();
+        const products: ProductCardItem[] = Array.isArray(data?.data)
           ? data.data
           : Array.isArray(data)
             ? data
@@ -146,56 +301,116 @@ export default function UsersProductDetails({ product }: ProductDetailsProps) {
           return;
         }
 
+        const categoriesById = new Map<string, CategoryItem>();
+        [product, ...products].forEach((item: ProductCardItem) => {
+          const category = getCategory(item);
+          const categoryId = getCategoryId(item);
+          if (category && categoryId) {
+            categoriesById.set(categoryId, {
+              _id: categoryId,
+              name: category.name,
+              slug: category.slug,
+              parent_id: category.parent_id,
+            });
+          }
+        });
         const currentId = getProductIdentity(product);
         const currentCategoryId = getCategoryId(product);
+        const currentCategorySlug = getCategorySlug(product);
+        const currentCategory = categoriesById.get(currentCategoryId);
+        const currentParentId = getParentCategoryId(currentCategory);
+        const activeProducts = products.filter(
+          (item) =>
+            item.status === "ACTIVE" &&
+            getProductIdentity(item) !== currentId,
+        );
+        const exactCategoryProducts = activeProducts.filter(
+          (item) =>
+            (currentCategoryId &&
+              getCategoryId(item) === currentCategoryId) ||
+            (!currentCategoryId &&
+              currentCategorySlug &&
+              getCategorySlug(item) === currentCategorySlug),
+        );
+        const siblingCategoryProducts = activeProducts.filter((item) => {
+          const itemCategory = categoriesById.get(getCategoryId(item));
+          return (
+            getCategoryId(item) !== currentCategoryId &&
+            currentParentId &&
+            getParentCategoryId(itemCategory) === currentParentId
+          );
+        });
+        const sameCategory = [
+          ...exactCategoryProducts,
+          ...siblingCategoryProducts,
+          ...activeProducts,
+        ]
+          .filter(
+            (item, index, list) =>
+              list.findIndex(
+                (candidate) =>
+                  getProductIdentity(candidate) === getProductIdentity(item),
+              ) === index,
+          )
+          .slice(0, 4);
+        const compatibleLenses = activeProducts
+          .filter((item) => isLensProduct(item, categoriesById))
+          .slice(0, 4);
 
-        const filtered = (products as ProductCardItem[])
-          .filter((item) => {
-            const key = getProductIdentity(item);
-            const itemCategoryId = getCategoryId(item);
+        const excludedIds = new Set([
+          ...sameCategory.map(getProductIdentity),
+          ...compatibleLenses.map(getProductIdentity),
+        ]);
+        const suitableCandidates = activeProducts.filter(
+          (item) =>
+            !excludedIds.has(getProductIdentity(item)) &&
+            !isLensProduct(item, categoriesById),
+        );
+        const currentTokens = productTokens(product, categoriesById);
+        const scoredSuitable = suitableCandidates
+          .map((item) => ({
+            item,
+            score: [...productTokens(item, categoriesById)].filter((token) =>
+              currentTokens.has(token),
+            ).length,
+          }))
+          .sort((left, right) => right.score - left.score)
+          .map(({ item }) => item);
+        const suitable = [...scoredSuitable, ...suitableCandidates]
+          .filter(
+            (item, index, list) =>
+              list.findIndex(
+                (candidate) =>
+                  getProductIdentity(candidate) === getProductIdentity(item),
+              ) === index,
+          )
+          .slice(0, 4);
 
-            if (!key || key === currentId) {
-              return false;
-            }
-
-            if (
-              currentCategoryId &&
-              itemCategoryId &&
-              itemCategoryId !== currentCategoryId
-            ) {
-              return false;
-            }
-
-            return true;
-          })
-          .slice(0, 7);
-
-        setRelatedProducts(filtered);
-      } catch (err) {
-        console.error(err);
+        setSameCategoryProducts(sameCategory);
+        setSuitableProducts(suitable);
+        setLensProducts(compatibleLenses);
+      } catch {
+        if (isActive) {
+          setRecommendationsError(true);
+          setSameCategoryProducts([]);
+          setSuitableProducts([]);
+          setLensProducts([]);
+        }
+      } finally {
+        if (isActive) setRecommendationsLoading(false);
       }
     };
 
     if (product?._id || product?.id || product?.slug) {
-      loadRelatedProducts();
+      void loadRecommendations();
+    } else {
+      setRecommendationsLoading(false);
     }
 
     return () => {
       isActive = false;
     };
   }, [product?._id, product?.id, product?.slug, product?.category_id]);
-
-  const lensProducts = useMemo(() => {
-    const rawLenses = normalizeProducts(product?.lenses);
-    const currentId = getProductIdentity(product);
-
-    return (rawLenses as ProductCardItem[])
-      .filter((item) => {
-        const key = getProductIdentity(item);
-        return Boolean(key) && key !== currentId;
-      })
-      .slice(0, 4);
-  }, [product]);
 
   const handleAddToCart = async () => {
     // 1. chưa login -> đá sang login
@@ -498,38 +713,27 @@ export default function UsersProductDetails({ product }: ProductDetailsProps) {
         </div>
       </div>
 
-      {/* ================= LENS ================= */}
-      {lensProducts.length > 0 && (
-        <div className="lens-section">
-          <h2>Tròng kính bổ trợ</h2>
-
-          <div className="related-list">
-            {lensProducts.map((item, idx) => (
-              <ProductCard
-                key={getProductId(item) || `lens-${idx}`}
-                item={item}
-                href={getProductHref(item)}
-              />
-            ))}
-          </div>
-        </div>
-      )}
-      {/* ================= RELATED ================= */}
-      {relatedProducts.length > 0 && (
-        <div className="related-section">
-          <h2>Sản phẩm tương tự</h2>
-
-          <div className="related-list">
-            {relatedProducts.map((item, idx) => (
-              <ProductCard
-                key={getProductId(item) || `related-${idx}`}
-                item={item}
-                href={getProductHref(item)}
-              />
-            ))}
-          </div>
-        </div>
-      )}
+      <RecommendationSection
+        title="Sản phẩm cùng loại"
+        products={sameCategoryProducts}
+        loading={recommendationsLoading}
+        error={recommendationsError}
+        emptyMessage="Hiện chưa có sản phẩm cùng loại."
+      />
+      <RecommendationSection
+        title="Sản phẩm thích hợp"
+        products={suitableProducts}
+        loading={recommendationsLoading}
+        error={recommendationsError}
+        emptyMessage="Hiện chưa có sản phẩm phù hợp."
+      />
+      <RecommendationSection
+        title="Tròng kính đi kèm"
+        products={lensProducts}
+        loading={recommendationsLoading}
+        error={recommendationsError}
+        emptyMessage="Hiện chưa có tròng kính tương thích."
+      />
       {/* ================= ZOOM ================= */}
       {zoom && (
         <div className="zoom-modal" onClick={() => setZoom(false)}>
