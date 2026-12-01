@@ -99,7 +99,7 @@ export class Category extends MysqlEntity {
   slug: string;
 
   @Column({ type: 'char', length: 24, nullable: true })
-  parent_id: string;
+  parent_id: string | null;
 
   @Column({ type: 'boolean', default: true, transformer: booleanTransformer })
   is_active: boolean = true;
@@ -145,7 +145,7 @@ export class Product extends MysqlEntity {
   created_by: string;
 
   @Column({ type: 'char', length: 24, nullable: true })
-  updated_by: string;
+  updated_by: string | null;
 }
 
 @Entity('product_variants')
@@ -248,6 +248,7 @@ export enum EntityType {
   CATEGORY = 'CATEGORY',
   USER = 'USER',
   BRAND = 'BRAND',
+  PAGE = 'PAGE',
   SYSTEM = 'SYSTEM',
 }
 
@@ -400,6 +401,9 @@ export class Coupon extends MysqlEntity {
   usage_limit: number = 0;
 
   @Column({ type: 'double', default: 0 })
+  per_user_limit: number = 0;
+
+  @Column({ type: 'double', default: 0 })
   used_count: number = 0;
 
   @Column({ type: 'datetime' })
@@ -479,10 +483,10 @@ export class Order extends MysqlEntity {
   user_id: string;
 
   @Column({ type: 'char', length: 24, nullable: true })
-  coupon_id: string;
+  coupon_id: string | null;
 
   @Column({ type: 'varchar', length: 255, nullable: true })
-  coupon_code: string;
+  coupon_code: string | null;
 
   @Column({ type: 'simple-json', nullable: true })
   items: OrderItem[] = [];
@@ -607,6 +611,18 @@ export class Page extends MysqlEntity {
 
   @Column({ type: 'text', nullable: true })
   seo_description: string;
+
+  @Column({ type: 'simple-json', nullable: true })
+  access_roles: UserRole[] = [];
+
+  @Column({ type: 'simple-json', nullable: true })
+  access_user_ids: string[] = [];
+
+  @Column({ type: 'boolean', default: false, transformer: booleanTransformer })
+  is_access_restricted: boolean = false;
+
+  @Column({ type: 'varchar', length: 2048, nullable: true })
+  banner_url: string;
 }
 
 export enum PaymentMethod {

@@ -307,14 +307,12 @@
 /* =========================
    RELATED
 ========================= */
-.related-section,
-.lens-section {
+.recommendation-section {
   grid-column: 1 / -1;
   margin-top: 40px;
 }
 
-.related-section h2,
-.lens-section h2 {
+.recommendation-section h2 {
   margin-bottom: 20px;
   font-size: 28px;
   color: #111827;
@@ -389,6 +387,61 @@
   color: #e53935;
   font-weight: 700;
   margin-top: auto;
+}
+
+.related-status {
+  color: #16803c;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.related-status.status-draft,
+.related-status.status-inactive {
+  color: #6b7280;
+}
+
+.recommendation-empty {
+  margin: 0;
+  padding: 22px;
+  border: 1px dashed #d1d5db;
+  border-radius: 12px;
+  color: #6b7280;
+  text-align: center;
+}
+
+.related-skeleton {
+  overflow: hidden;
+  border: 1px solid #eee;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.related-skeleton-image,
+.related-skeleton-line {
+  background: linear-gradient(90deg, #f1f3f5 25%, #e6e9ed 50%, #f1f3f5 75%);
+  background-size: 200% 100%;
+  animation: recommendation-shimmer 1.4s ease-in-out infinite;
+}
+
+.related-skeleton-image {
+  height: 220px;
+}
+
+.related-skeleton-line {
+  height: 14px;
+  margin: 15px 15px 0;
+  border-radius: 8px;
+}
+
+.related-skeleton-line.short {
+  width: 52%;
+  margin-bottom: 15px;
+}
+
+@keyframes recommendation-shimmer {
+  to {
+    background-position: -200% 0;
+  }
 }
 
 /* =========================
@@ -482,7 +535,8 @@
     gap: 14px;
   }
 
-  .related-card img {
+  .related-card img,
+  .related-skeleton-image {
     height: 180px;
   }
 

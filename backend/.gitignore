@@ -2,6 +2,14 @@
 /dist
 /node_modules
 /build
+/scripts/
+
+# Ignore files uploaded directly into uploads/, but keep existing asset folders
+/uploads/*
+!/uploads/banners/
+!/uploads/logos/
+!/uploads/products/
+!/uploads/stores/
 
 # Logs
 logs
