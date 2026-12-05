@@ -212,19 +212,22 @@ export default function WishlistPageContent() {
           {products.map((product) => (
             <article key={product._id} className="wishlist-card">
               <Link href={`/products/${product._id}`} className="wishlist-card__link">
-                <Image
-                  src={
-                    product.image
-                      ? /^https?:\/\//i.test(product.image)
-                        ? product.image
-                        : `${process.env.NEXT_PUBLIC_BACKEND_URL}${product.image}`
-                      : "/images/no-image.jpg"
-                  }
-                  alt={product.name}
-                  width={480}
-                  height={480}
-                  unoptimized
-                />
+                <div className="wishlist-card__image aspect-square">
+                  <Image
+                    src={
+                      product.image
+                        ? /^https?:\/\//i.test(product.image)
+                          ? product.image
+                          : `${process.env.NEXT_PUBLIC_BACKEND_URL}${product.image}`
+                        : "/images/no-image.jpg"
+                    }
+                    alt={product.name}
+                    fill
+                    sizes="(max-width: 720px) 100vw, 25vw"
+                    className="object-cover object-center"
+                    unoptimized
+                  />
+                </div>
                 <h2>{product.name}</h2>
                 <strong>
                   {Number(product.base_price ?? 0).toLocaleString("vi-VN")} ₫

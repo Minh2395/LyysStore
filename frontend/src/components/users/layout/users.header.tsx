@@ -40,9 +40,16 @@ const UsersHeader = () => {
 
   return (
     <header className="users-header">
-      <div className="mobile-toggle" onClick={() => setMobileMenuOpen(true)}>
+      <button
+        className="mobile-toggle"
+        type="button"
+        aria-label="Mở menu"
+        aria-expanded={mobileMenuOpen}
+        aria-controls="users-mobile-navigation"
+        onClick={() => setMobileMenuOpen(true)}
+      >
         <MenuOutlined />
-      </div>
+      </button>
 
       {/* Logo */}
       <div className="header-left">
@@ -222,22 +229,72 @@ const UsersHeader = () => {
 
       {/* Mobile Menu */}
       <div className={`mobile-sidebar ${mobileMenuOpen ? "active" : ""}`}>
-        <div className="mobile-close" onClick={() => setMobileMenuOpen(false)}>
-          <CloseOutlined />
+        <div className="mobile-close">
+          <button
+            type="button"
+            aria-label="Đóng menu"
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            <CloseOutlined />
+          </button>
         </div>
 
-        <Link href="/">Trang chủ</Link>
-        <Link href="/products">Gọng kính</Link>
-        <Link href="/lenses">Tròng kính</Link>
-        <Link href="/eye-refraction">Đo mắt</Link>
-        <Link href="/stores">Cửa hàng</Link>
-        <Link href="/about">Về Lyys Store</Link>
-        <Link href="/news">Tin tức</Link>
-        <Link href="/blog">Blog</Link>
+        <nav id="users-mobile-navigation" aria-label="Điều hướng chính">
+          <Link href="/" onClick={() => setMobileMenuOpen(false)}>
+            Trang chủ
+          </Link>
+          <Link href="/products" onClick={() => setMobileMenuOpen(false)}>
+            Gọng kính
+          </Link>
+          <Link href="/lenses" onClick={() => setMobileMenuOpen(false)}>
+            Tròng kính
+          </Link>
+          <Link href="/eye-refraction" onClick={() => setMobileMenuOpen(false)}>
+            Đo mắt
+          </Link>
+          <Link href="/stores" onClick={() => setMobileMenuOpen(false)}>
+            Cửa hàng
+          </Link>
+          <Link href="/about" onClick={() => setMobileMenuOpen(false)}>
+            Về Lyys Store
+          </Link>
+          <Link href="/news" onClick={() => setMobileMenuOpen(false)}>
+            Tin tức
+          </Link>
+          <Link href="/blog" onClick={() => setMobileMenuOpen(false)}>
+            Blog
+          </Link>
+          {status === "authenticated" ? (
+            <>
+              <Link href="/profile" onClick={() => setMobileMenuOpen(false)}>
+                Thông tin cá nhân
+              </Link>
+              <Link href="/orders" onClick={() => setMobileMenuOpen(false)}>
+                Đơn hàng của tôi
+              </Link>
+              <Link href="/wishlist" onClick={() => setMobileMenuOpen(false)}>
+                Yêu thích
+              </Link>
+              <button
+                type="button"
+                className="mobile-logout"
+                onClick={() => signOut({ callbackUrl: "/home" })}
+              >
+                Đăng xuất
+              </button>
+            </>
+          ) : (
+            <Link href="/auth/login" onClick={() => setMobileMenuOpen(false)}>
+              Đăng nhập
+            </Link>
+          )}
+        </nav>
       </div>
 
       {mobileMenuOpen && (
-        <div
+        <button
+          type="button"
+          aria-label="Đóng menu"
           className="mobile-overlay"
           onClick={() => setMobileMenuOpen(false)}
         />

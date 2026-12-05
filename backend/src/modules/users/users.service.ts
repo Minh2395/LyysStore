@@ -1,4 +1,10 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadGatewayException,
+  BadRequestException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { randomBytes } from 'crypto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
 import { User, AccountType, UserRole } from './schemas/user.schema';
@@ -137,6 +143,101 @@ export class UsersService {
   // ======================
   async findByEmail(email: string) {
     return this.userRepository.findOneBy({ email: email.toLowerCase().trim() });
+  }
+
+  async authenticateOAuth(
+    provider: 'google' | 'facebook',
+    accessToken: string,
+  ) {
+    if (provider !== 'google' && provider !== 'facebook') {
+      throw new BadRequestException('Unsupported OAuth provider.');
+    }
+    if (!accessToken?.trim()) {
+      throw new UnauthorizedException(
+        'The OAuth provider did not return a token.',
+      );
+    }
+
+    const profileUrl =
+      provider === 'google'
+        ? 'https://www.googleapis.com/oauth2/v3/userinfo'
+        : 'https://graph.facebook.com/me?fields=id,name,email';
+    let response: Response;
+    try {
+      response = await fetch(profileUrl, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+        signal: AbortSignal.timeout(8_000),
+      });
+    } catch {
+      throw new BadGatewayException(
+        `Could not verify the ${provider} account. Please try again.`,
+      );
+    }
+
+    if (!response.ok) {
+      throw new UnauthorizedException(
+        `The ${provider} account could not be verified.`,
+      );
+    }
+
+    let profile: {
+      id?: string;
+      name?: string;
+      email?: string;
+      email_verified?: boolean | string;
+    };
+    try {
+      profile = await response.json();
+    } catch {
+      throw new BadGatewayException(
+        `The ${provider} account returned an invalid profile.`,
+      );
+    }
+    const isVerified =
+      provider === 'facebook' ||
+      profile.email_verified === true ||
+      profile.email_verified === 'true';
+    if (!profile.id || !profile.email || !isVerified) {
+      throw new UnauthorizedException(
+        `The ${provider} account must provide a verified email address.`,
+      );
+    }
+
+    const email = profile.email.toLowerCase().trim();
+    let user = await this.findByEmail(email);
+    if (user?.is_deleted) {
+      throw new UnauthorizedException('This account is unavailable.');
+    }
+    if (user && !user.is_active) {
+      throw new UnauthorizedException('This account has not been activated.');
+    }
+
+    const accountType =
+      provider === 'google' ? AccountType.GOOGLE : AccountType.FACEBOOK;
+    if (!user) {
+      const generatedPassword = await hashPasswordHelper(
+        randomBytes(32).toString('hex'),
+      );
+      user = this.userRepository.create({
+        name: profile.name?.trim() || email,
+        email,
+        password: generatedPassword,
+        account_type: accountType,
+        role: UserRole.USER,
+        is_active: true,
+      });
+      return this.userRepository.save(user);
+    }
+
+    if (user.account_type === AccountType.LOCAL) {
+      await this.userRepository.update(
+        { _id: user._id },
+        { account_type: accountType },
+      );
+      user.account_type = accountType;
+    }
+
+    return user;
   }
 
   // ======================

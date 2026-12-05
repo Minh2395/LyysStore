@@ -13,6 +13,7 @@ import {
   CodeAuthDto,
   CreateAuthDto,
 } from './dto/create-auth.dto';
+import { OauthLoginDto } from './dto/oauth-login.dto';
 
 @Injectable()
 export class AuthService {
@@ -71,6 +72,14 @@ export class AuthService {
       },
       access_token: this.jwtService.sign(payload),
     };
+  }
+
+  async oauthLogin(dto: OauthLoginDto) {
+    const user = await this.usersService.authenticateOAuth(
+      dto.provider,
+      dto.access_token,
+    );
+    return this.login(user);
   }
 
   // ======================

@@ -213,6 +213,16 @@ export class Cart extends MysqlEntity {
   status: CartStatus = CartStatus.ACTIVE;
 }
 
+export enum StoreLocationType {
+  STORE = 'STORE',
+  BRANCH = 'BRANCH',
+  WAREHOUSE = 'WAREHOUSE',
+}
+
+export interface StoreOperatingHours {
+  [day: string]: string;
+}
+
 @Entity('stores')
 export class Store extends MysqlEntity {
   @Column({ type: 'varchar', length: 255, nullable: true })
@@ -229,6 +239,25 @@ export class Store extends MysqlEntity {
 
   @Column({ type: 'varchar', length: 320, nullable: true })
   email: string;
+
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  contact_name: string | null;
+
+  @Column({ type: 'varchar', length: 512, nullable: true })
+  website: string | null;
+
+  @Column({
+    type: 'varchar',
+    length: 16,
+    default: StoreLocationType.STORE,
+  })
+  location_type: StoreLocationType = StoreLocationType.STORE;
+
+  @Column({ type: 'char', length: 24, nullable: true })
+  parent_store_id: string | null;
+
+  @Column({ type: 'simple-json', nullable: true })
+  operating_hours: StoreOperatingHours | null;
 
   @Column({ type: 'char', length: 24 })
   owner_id: string;
@@ -280,6 +309,32 @@ export class Upload extends MysqlEntity {
 
   @Column({ type: 'char', length: 24 })
   uploaded_by: string;
+}
+
+@Entity('page_image_placements')
+@Index('UQ_page_image_placements_page_slot', ['page_id', 'slot_key'], {
+  unique: true,
+})
+@Index('IDX_page_image_placements_route_slot_active', [
+  'route',
+  'slot_key',
+  'is_active',
+])
+export class PageImagePlacement extends MysqlEntity {
+  @Column({ type: 'char', length: 24 })
+  page_id: string;
+
+  @Column({ type: 'varchar', length: 512 })
+  route: string;
+
+  @Column({ type: 'varchar', length: 64 })
+  slot_key: string;
+
+  @Column({ type: 'text' })
+  image_url: string;
+
+  @Column({ type: 'boolean', default: true, transformer: booleanTransformer })
+  is_active: boolean = true;
 }
 
 @Entity('settings')
@@ -587,6 +642,7 @@ export enum PageType {
 
 @Entity('pages')
 @Index('UQ_pages_slug', ['slug'], { unique: true })
+@Index('UQ_pages_route_path', ['route_path'], { unique: true })
 export class Page extends MysqlEntity {
   @Column({ type: 'varchar', length: 255, nullable: true })
   id: string;
@@ -596,6 +652,12 @@ export class Page extends MysqlEntity {
 
   @Column({ type: 'varchar', length: 255 })
   slug: string;
+
+  @Column({ type: 'varchar', length: 512, nullable: true })
+  route_path: string | null;
+
+  @Column({ type: 'boolean', default: false, transformer: booleanTransformer })
+  is_system_route: boolean = false;
 
   @Column({ type: 'longtext' })
   content: string;
@@ -623,6 +685,31 @@ export class Page extends MysqlEntity {
 
   @Column({ type: 'varchar', length: 2048, nullable: true })
   banner_url: string;
+}
+
+@Entity('page_routes')
+@Index('UQ_page_routes_route_path', ['route_path'], { unique: true })
+export class PageRoute extends MysqlEntity {
+  @Column({ type: 'varchar', length: 255 })
+  title: string;
+
+  @Column({ type: 'varchar', length: 512 })
+  route_path: string;
+
+  @Column({ type: 'boolean', default: true, transformer: booleanTransformer })
+  is_system_route: boolean = true;
+
+  @Column({ type: 'boolean', default: true, transformer: booleanTransformer })
+  is_protected: boolean = true;
+
+  @Column({ type: 'boolean', default: false, transformer: booleanTransformer })
+  is_access_restricted: boolean = false;
+
+  @Column({ type: 'simple-json', nullable: true })
+  access_roles: UserRole[] = [];
+
+  @Column({ type: 'simple-json', nullable: true })
+  access_user_ids: string[] = [];
 }
 
 export enum PaymentMethod {
@@ -780,11 +867,29 @@ export class StockIn extends MysqlEntity {
   @Column({ type: 'varchar', length: 255 })
   reference_code: string;
 
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  supplier: string | null;
+
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  receiver: string | null;
+
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  sender: string | null;
+
+  @Column({ type: 'text', nullable: true })
+  item_details: string | null;
+
+  @Column({ type: 'datetime' })
+  occurred_at: Date;
+
+  @Column({ type: 'simple-json', nullable: true })
+  metadata: Record<string, unknown> | null;
+
   @Column({ type: 'char', length: 24 })
   created_by: string;
 
   @Column({ type: 'text', nullable: true })
-  note: string;
+  note: string | null;
 }
 
 export enum StockOutReason {
@@ -806,11 +911,32 @@ export class StockOut extends MysqlEntity {
   @Column({ type: 'varchar', length: 24 })
   reason: StockOutReason;
 
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  supplier: string | null;
+
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  receiver: string | null;
+
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  sender: string | null;
+
+  @Column({ type: 'text', nullable: true })
+  item_details: string | null;
+
+  @Column({ type: 'datetime' })
+  occurred_at: Date;
+
+  @Column({ type: 'simple-json', nullable: true })
+  metadata: Record<string, unknown> | null;
+
   @Column({ type: 'char', length: 24, nullable: true })
-  reference_order_id: string;
+  reference_order_id: string | null;
 
   @Column({ type: 'char', length: 24 })
   created_by: string;
+
+  @Column({ type: 'text', nullable: true })
+  note: string | null;
 }
 
 export enum WarrantyStatus {
@@ -857,6 +983,7 @@ export const DATABASE_ENTITIES = [
   Cart,
   Store,
   Upload,
+  PageImagePlacement,
   Setting,
   Address,
   ProductDetail,
@@ -867,6 +994,7 @@ export const DATABASE_ENTITIES = [
   Invoice,
   Notification,
   Page,
+  PageRoute,
   Payment,
   Review,
   ReviewLike,

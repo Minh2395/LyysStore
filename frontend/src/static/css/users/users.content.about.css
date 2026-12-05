@@ -27,6 +27,14 @@
   margin-bottom: 120px;
 }
 
+.about-page-title {
+  margin: 0 0 48px;
+  color: #111;
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.15;
+  text-align: center;
+}
+
 .about-row.reverse {
   flex-direction: row-reverse;
 }
@@ -37,6 +45,7 @@
 
 .about-content {
   flex: 1;
+  min-width: 0;
 }
 
 .about-content h2 {
@@ -71,12 +80,38 @@
 ========================================= */
 
 .about-images {
-  flex: 1;
-  display: flex;
-  gap: 25px;
+  flex: 1 1 48%;
+  min-width: 0;
+  max-width: 620px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(12px, 2vw, 25px);
 }
 
-.about-images img,
+.about-image-frame {
+  width: 100%;
+  max-height: 440px;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 22px;
+  background: #f3f1ed;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+}
+
+.about-image-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 0.4s ease;
+}
+
+.about-image-frame:hover img {
+  transform: scale(1.025);
+}
+
 .store-image img {
   width: 100%;
   height: auto;
@@ -87,7 +122,6 @@
   box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
 }
 
-.about-images img:hover,
 .store-image img:hover {
   transform: translateY(-8px);
   box-shadow: 0 25px 55px rgba(0, 0, 0, 0.18);
@@ -258,10 +292,15 @@
     width: 100%;
   }
 
-  .about-images,
   .store-image,
   .social-group {
     width: 100%;
+  }
+
+  .about-images {
+    width: 100%;
+    max-width: 660px;
+    flex-basis: auto;
   }
 
   .customer-slider {
@@ -289,7 +328,12 @@
   }
 
   .about-images {
-    flex-direction: column;
+    gap: 12px;
+  }
+
+  .about-image-frame {
+    max-height: 340px;
+    border-radius: 16px;
   }
 
   .about-content h2 {
