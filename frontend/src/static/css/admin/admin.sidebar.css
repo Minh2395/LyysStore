@@ -9,6 +9,8 @@
   bottom: 0;
 
   height: 100dvh !important;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
 
   overflow: hidden;
 
@@ -131,5 +133,7 @@
 @media (max-width: 768px) {
   .admin-sidebar.ant-layout-sider {
     z-index: 1200;
+    height: 100vh !important;
+    height: 100dvh !important;
   }
 }

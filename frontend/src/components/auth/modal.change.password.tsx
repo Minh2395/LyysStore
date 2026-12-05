@@ -7,8 +7,10 @@ import {
   SolutionOutlined,
   UserOutlined,
 } from "@ant-design/icons";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { sendRequest } from "@/utils/api";
+import "../../static/css/auth/auth-flow.css";
+import type { Dispatch, SetStateAction } from "react";
 
 // ======================
 // TYPES
@@ -19,24 +21,21 @@ interface IBackendRes<T> {
   message?: string;
 }
 
-const ModalChangePassword = (props: any) => {
-  const { isModalOpen, setIsModalOpen } = props;
+interface ModalChangePasswordProps {
+  isModalOpen: boolean;
+  setIsModalOpen: Dispatch<SetStateAction<boolean>>;
+}
 
+const ModalChangePassword = ({
+  isModalOpen,
+  setIsModalOpen,
+}: ModalChangePasswordProps) => {
   const [current, setCurrent] = useState(0);
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
   const [userEmail, setUserEmail] = useState("");
 
   const hasMounted = useHasMounted();
-
-  // reset state khi mở modal
-  useEffect(() => {
-    if (isModalOpen) {
-      setCurrent(0);
-      setUserEmail("");
-      form.resetFields();
-    }
-  }, [isModalOpen]);
 
   if (!hasMounted) return null;
 
@@ -47,7 +46,7 @@ const ModalChangePassword = (props: any) => {
     setLoading(true);
 
     try {
-      const res = await sendRequest<IBackendRes<any>>({
+      const res = await sendRequest<IBackendRes<{ email?: string }>>({
         url: `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/v1/auth/retry-password`,
         method: "POST",
         body: {
@@ -55,8 +54,8 @@ const ModalChangePassword = (props: any) => {
         },
       });
 
-      if (res?.data) {
-        setUserEmail(res.data.email);
+      if (res.data) {
+        setUserEmail(res.data.email || values.email);
         setCurrent(1);
 
         notification.success({
@@ -69,10 +68,11 @@ const ModalChangePassword = (props: any) => {
           description: res?.message || "Cannot send reset code",
         });
       }
-    } catch (err: any) {
+    } catch (error) {
       notification.error({
         message: "System error",
-        description: err?.message,
+        description:
+          error instanceof Error ? error.message : "Vui lòng thử lại sau.",
       });
     } finally {
       setLoading(false);
@@ -90,7 +90,7 @@ const ModalChangePassword = (props: any) => {
     setLoading(true);
 
     try {
-      const res = await sendRequest<IBackendRes<any>>({
+      const res = await sendRequest<IBackendRes<{ message?: string }>>({
         url: `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/v1/auth/change-password`,
         method: "POST",
         body: {
@@ -101,7 +101,7 @@ const ModalChangePassword = (props: any) => {
         },
       });
 
-      if (res?.data) {
+      if (res.data) {
         setCurrent(2);
 
         notification.success({
@@ -114,10 +114,11 @@ const ModalChangePassword = (props: any) => {
           description: res?.message || "Invalid request",
         });
       }
-    } catch (err: any) {
+    } catch (error) {
       notification.error({
         message: "System error",
-        description: err?.message,
+        description:
+          error instanceof Error ? error.message : "Vui lòng thử lại sau.",
       });
     } finally {
       setLoading(false);
@@ -135,41 +136,62 @@ const ModalChangePassword = (props: any) => {
   return (
     <Modal
       title="Quên mật khẩu"
+      width={680}
+      className="forgot-password-modal"
       open={isModalOpen}
       onCancel={resetModal}
       footer={null}
       maskClosable={false}
     >
       <Steps
+        className="auth-flow-steps"
         current={current}
         items={[
           { title: "Email", icon: <UserOutlined /> },
-          { title: "Verification", icon: <SolutionOutlined /> },
-          { title: "Done", icon: <SmileOutlined /> },
+          { title: "Xác minh", icon: <SolutionOutlined /> },
+          { title: "Hoàn tất", icon: <SmileOutlined /> },
         ]}
       />
+
+      <div className="auth-flow-modal-visual">
+        <span>
+          Vị trí hình ảnh Lyys Store · có thể thay bằng banner của bạn
+        </span>
+      </div>
 
       {/* STEP 0 */}
       {current === 0 && (
         <>
-          <div style={{ margin: "20px 0" }}>
-            <p>Nhập email để khôi phục mật khẩu</p>
-          </div>
+          <p className="auth-flow-modal-description">
+            Nhập email đã đăng ký để nhận mã khôi phục mật khẩu.
+          </p>
 
-          <Form form={form} onFinish={onFinishStep0} layout="vertical">
+          <Form
+            form={form}
+            onFinish={onFinishStep0}
+            layout="vertical"
+            className="auth-flow-form"
+          >
             <Form.Item
+              label="Email"
               name="email"
               rules={[
-                { required: true, message: "Email is required" },
-                { type: "email", message: "Invalid email format" },
+                { required: true, message: "Vui lòng nhập email." },
+                { type: "email", message: "Email chưa đúng định dạng." },
               ]}
             >
-              <Input />
+              <Input autoComplete="email" placeholder="name@example.com" />
             </Form.Item>
 
             <Form.Item>
-              <Button type="primary" htmlType="submit" loading={loading}>
-                Submit
+              <Button
+                type="primary"
+                htmlType="submit"
+                loading={loading}
+                block
+                className="auth-flow-submit"
+              >
+                Gửi mã xác minh
               </Button>
             </Form.Item>
           </Form>
@@ -179,39 +201,48 @@ const ModalChangePassword = (props: any) => {
       {/* STEP 1 */}
       {current === 1 && (
         <>
-          <div style={{ margin: "20px 0" }}>
-            <p>Nhập mã OTP và mật khẩu mới</p>
-          </div>
+          <p className="auth-flow-modal-description">
+            Nhập mã OTP trong email và tạo mật khẩu mới.
+          </p>
 
-          <Form onFinish={onFinishStep1} layout="vertical">
+          <Form
+            onFinish={onFinishStep1}
+            layout="vertical"
+            className="auth-flow-form"
+          >
             <Form.Item
+              label="Mã xác minh"
               name="code"
-              rules={[{ required: true, message: "Code is required" }]}
-            >
-              <Input />
-            </Form.Item>
-
-            <Form.Item
-              name="password"
               rules={[
-                { required: true, message: "Password is required" },
-                { min: 6, message: "Min 6 characters" },
+                { required: true, message: "Vui lòng nhập mã xác minh." },
               ]}
             >
-              <Input.Password />
+              <Input autoComplete="one-time-code" />
             </Form.Item>
 
             <Form.Item
+              label="Mật khẩu mới"
+              name="password"
+              rules={[
+                { required: true, message: "Vui lòng nhập mật khẩu." },
+                { min: 6, message: "Mật khẩu cần có ít nhất 6 ký tự." },
+              ]}
+            >
+              <Input.Password autoComplete="new-password" />
+            </Form.Item>
+
+            <Form.Item
+              label="Xác nhận mật khẩu"
               name="confirmPassword"
               dependencies={["password"]}
               rules={[
-                { required: true, message: "Confirm password is required" },
+                { required: true, message: "Vui lòng xác nhận mật khẩu." },
                 ({ getFieldValue }) => ({
                   validator(_, value) {
                     if (!value || getFieldValue("password") === value) {
                       return Promise.resolve();
                     }
-                    return Promise.reject(new Error("Passwords do not match"));
+                    return Promise.reject(new Error("Mật khẩu chưa khớp."));
                   },
                 }),
               ]}
@@ -220,8 +251,14 @@ const ModalChangePassword = (props: any) => {
             </Form.Item>
 
             <Form.Item>
-              <Button type="primary" htmlType="submit" loading={loading}>
-                Confirm
+              <Button
+                type="primary"
+                htmlType="submit"
+                loading={loading}
+                block
+                className="auth-flow-submit"
+              >
+                Cập nhật mật khẩu
               </Button>
             </Form.Item>
           </Form>
@@ -230,11 +267,15 @@ const ModalChangePassword = (props: any) => {
 
       {/* STEP 2 */}
       {current === 2 && (
-        <div style={{ margin: "20px 0" }}>
+        <div className="auth-flow-modal-description">
           <p>Đổi mật khẩu thành công. Vui lòng đăng nhập lại.</p>
 
-          <Button type="primary" onClick={resetModal}>
-            Close
+          <Button
+            type="primary"
+            onClick={resetModal}
+            className="auth-flow-submit"
+          >
+            Hoàn tất
           </Button>
         </div>
       )}

@@ -1,7 +1,7 @@
 .users-footer {
   background: #111827;
   color: #ffffff;
-  padding: 50px 80px 20px;
+  padding: 50px 80px calc(20px + env(safe-area-inset-bottom));
 }
 
 .users-footer a {
@@ -64,8 +64,8 @@
 }
 
 .footer-social a {
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: #1f2937;
   display: flex;
@@ -150,7 +150,7 @@
 
 @media (max-width: 1200px) {
   .users-footer {
-    padding: 50px 40px 20px;
+    padding: 50px 40px calc(20px + env(safe-area-inset-bottom));
   }
 
   .footer-bottom {
@@ -161,7 +161,7 @@
 
 @media (max-width: 992px) {
   .users-footer {
-    padding: 40px 25px 20px;
+    padding: 40px 25px calc(20px + env(safe-area-inset-bottom));
   }
 
   .footer-top {
@@ -192,7 +192,7 @@
 
 @media (max-width: 768px) {
   .users-footer {
-    padding: 35px 20px 20px;
+    padding: 35px 20px calc(20px + env(safe-area-inset-bottom));
   }
 
   .footer-company-info h3 {
@@ -236,7 +236,7 @@
 
 @media (max-width: 480px) {
   .users-footer {
-    padding: 30px 15px 15px;
+    padding: 30px 15px calc(15px + env(safe-area-inset-bottom));
   }
 
   .footer-company-info h3 {

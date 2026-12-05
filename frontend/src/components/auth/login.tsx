@@ -3,9 +3,9 @@
 import { Button, Divider, Form, Input, notification } from "antd";
 import { ArrowLeftOutlined } from "@ant-design/icons";
 import Link from "next/link";
-import { signIn } from "next-auth/react";
+import { getProviders, signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "../../static/css/auth/login.css";
 import { FcGoogle } from "react-icons/fc";
 import { FaFacebookF } from "react-icons/fa";
@@ -20,12 +20,89 @@ const Login = () => {
   const [userEmail, setUserEmail] = useState("");
   const [changePassword, setChangePassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [oauthLoading, setOauthLoading] = useState("");
 
   const [form] = Form.useForm();
 
   const loginBanner = `${process.env.NEXT_PUBLIC_BACKEND_URL}/uploads/banners/login-banner.png`;
 
-  const onFinish = async (values: any) => {
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const oauthError = params.get("error");
+    if (oauthError) {
+      const description =
+        oauthError === "AccessDenied"
+          ? "Bạn đã hủy đăng nhập hoặc chưa cấp quyền truy cập."
+          : oauthError === "OAuthAccountNotLinked"
+            ? "Email này đã được đăng ký bằng phương thức khác. Hãy đăng nhập bằng phương thức đó trước."
+            : oauthError === "Configuration" || oauthError === "OAuthSignin"
+              ? "Cấu hình OAuth chưa hợp lệ. Vui lòng kiểm tra Client ID, Client Secret và địa chỉ callback của nhà cung cấp."
+              : "Không thể hoàn tất đăng nhập mạng xã hội. Vui lòng thử lại.";
+      notification.error({ message: "Đăng nhập thất bại", description });
+      window.history.replaceState({}, "", window.location.pathname);
+      return;
+    }
+
+    if (params.get("oauth") === "success") {
+      void fetch("/api/auth/session")
+        .then((response) => response.json())
+        .then((session) => {
+          if (!session?.access_token) {
+            notification.error({
+              message: "Đăng nhập thất bại",
+              description: "Không nhận được phiên đăng nhập từ máy chủ.",
+            });
+            router.replace("/auth/login");
+            return;
+          }
+          router.replace(
+            session.user?.role === "ADMIN" ? "/dashboard" : "/home",
+          );
+          router.refresh();
+        })
+        .catch(() => {
+          notification.error({
+            message: "Đăng nhập thất bại",
+            description: "Không thể tải phiên đăng nhập.",
+          });
+          router.replace("/auth/login");
+        });
+    }
+  }, [router]);
+
+  const getSafeCallbackUrl = () => {
+    const value = new URLSearchParams(window.location.search).get(
+      "callbackUrl",
+    );
+    return value?.startsWith("/") && !value.startsWith("//") ? value : "/home";
+  };
+
+  const handleOAuthLogin = async (provider: "google" | "facebook") => {
+    setOauthLoading(provider);
+    try {
+      const providers = await getProviders();
+      if (!providers?.[provider]) {
+        notification.error({
+          message: "Chưa cấu hình đăng nhập",
+          description: `Đăng nhập bằng ${provider === "google" ? "Google" : "Facebook"} hiện chưa được cấu hình.`,
+        });
+        return;
+      }
+      await signIn(provider, { callbackUrl: "/auth/login?oauth=success" });
+    } catch (error) {
+      notification.error({
+        message: "Không thể kết nối",
+        description:
+          error instanceof Error
+            ? error.message
+            : "Vui lòng thử đăng nhập lại.",
+      });
+    } finally {
+      setOauthLoading("");
+    }
+  };
+
+  const onFinish = async (values: { email: string; password: string }) => {
     const { email, password } = values;
 
     setLoading(true);
@@ -65,22 +142,18 @@ const Login = () => {
 
       form.resetFields();
 
-      const callbackUrl = new URLSearchParams(window.location.search).get(
-        "callbackUrl",
-      );
-
-      // ✅ ROUTE THEO ROLE
       if (role === "ADMIN") {
         router.push("/dashboard");
       } else {
-        router.push(callbackUrl || "/home");
+        router.push(getSafeCallbackUrl());
       }
 
       router.refresh();
-    } catch (err: any) {
+    } catch (error) {
       notification.error({
         message: "System error",
-        description: err?.message || "Something went wrong",
+        description:
+          error instanceof Error ? error.message : "Something went wrong",
       });
     } finally {
       setLoading(false);
@@ -170,7 +243,9 @@ const Login = () => {
               block
               size="large"
               className="google-btn"
-              onClick={() => signIn("google")}
+              loading={oauthLoading === "google"}
+              disabled={Boolean(oauthLoading)}
+              onClick={() => void handleOAuthLogin("google")}
             >
               <span className="social-icon">
                 <FcGoogle />
@@ -183,7 +258,9 @@ const Login = () => {
               block
               size="large"
               className="facebook-btn"
-              onClick={() => signIn("facebook")}
+              loading={oauthLoading === "facebook"}
+              disabled={Boolean(oauthLoading)}
+              onClick={() => void handleOAuthLogin("facebook")}
             >
               <span className="social-icon">
                 <FaFacebookF />

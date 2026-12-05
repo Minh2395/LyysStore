@@ -3,6 +3,7 @@
 ========================= */
 .login-page {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   background:
     radial-gradient(circle at top left, #e0f2fe, transparent 35%),
@@ -342,6 +343,7 @@
 
   .login-banner-image {
     height: 220px;
+    min-height: 220px;
   }
 
   .login-content {

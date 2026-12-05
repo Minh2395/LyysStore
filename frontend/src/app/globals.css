@@ -1,3 +1,77 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 * {
   margin: 0;
+}
+
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+
+html {
+  min-height: 100%;
+  scroll-padding-top: 5rem;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+img,
+video,
+canvas,
+svg {
+  max-width: 100%;
+}
+
+.admin-layout__main,
+.admin-content,
+.admin-content__wrapper,
+.ant-layout-content {
+  min-width: 0;
+}
+
+@media (max-width: 768px) {
+  .ant-modal {
+    max-width: calc(100vw - 24px) !important;
+    margin-inline: auto !important;
+  }
+
+  .ant-modal-content {
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+  }
+}
+
+@media (pointer: coarse) {
+  button,
+  .ant-btn,
+  .users-header .header-icon,
+  .users-header .search-icon-btn,
+  .users-header .mobile-toggle,
+  .admin-header__trigger {
+    min-height: 44px;
+  }
+
+  .users-header .header-icon,
+  .users-header .search-icon-btn,
+  .users-header .mobile-toggle {
+    min-width: 44px;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    min-width: 20px;
+    min-height: 20px;
+  }
 }

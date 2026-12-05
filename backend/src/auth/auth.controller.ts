@@ -12,6 +12,7 @@ import {
 } from './dto/create-auth.dto';
 
 import { EmailDto } from '../auth/dto/email.dto';
+import { OauthLoginDto } from './dto/oauth-login.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -26,6 +27,13 @@ export class AuthController {
   @ResponseMessage('Login successfully')
   handleLogin(@Request() req) {
     return this.authService.login(req.user);
+  }
+
+  @Post('oauth')
+  @Public()
+  @ResponseMessage('OAuth login successfully')
+  handleOauthLogin(@Body() dto: OauthLoginDto) {
+    return this.authService.oauthLogin(dto);
   }
 
   // ======================

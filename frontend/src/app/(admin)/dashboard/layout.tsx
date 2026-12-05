@@ -15,7 +15,7 @@ const AdminLayoutContent = ({
 }: Readonly<{
   children: React.ReactNode;
 }>) => {
-  const { collapseMenu, theme } = useAdminContext();
+  const { collapseMenu, isMobile, setCollapseMenu, theme } = useAdminContext();
 
   return (
     <ConfigProvider
@@ -31,6 +31,14 @@ const AdminLayoutContent = ({
         >
           <AdminSideBar />
         </div>
+        {isMobile && collapseMenu && (
+          <button
+            type="button"
+            className="admin-layout__overlay"
+            aria-label="Đóng menu điều hướng"
+            onClick={() => setCollapseMenu(false)}
+          />
+        )}
 
         <div className={`admin-layout__main ${collapseMenu ? "collapsed" : ""}`}>
           <AdminHeader />

@@ -14,7 +14,7 @@ import "../../../static/css/admin/admin.header.css";
 
 const AdminHeader = () => {
   const { Header } = Layout;
-  const { collapseMenu, setCollapseMenu } = useAdminContext();
+  const { collapseMenu, isMobile, setCollapseMenu } = useAdminContext();
 
   const { data: session } = useSession();
 
@@ -44,7 +44,24 @@ const AdminHeader = () => {
       <Button
         className="admin-header__trigger"
         type="text"
-        icon={collapseMenu ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+        aria-label={
+          isMobile
+            ? collapseMenu
+              ? "Đóng menu điều hướng"
+              : "Mở menu điều hướng"
+            : collapseMenu
+              ? "Mở rộng menu điều hướng"
+              : "Thu gọn menu điều hướng"
+        }
+        icon={
+          isMobile
+            ? collapseMenu
+              ? <MenuFoldOutlined />
+              : <MenuUnfoldOutlined />
+            : collapseMenu
+              ? <MenuUnfoldOutlined />
+              : <MenuFoldOutlined />
+        }
         onClick={() => setCollapseMenu(!collapseMenu)}
       />
 

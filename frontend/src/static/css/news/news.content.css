@@ -10,7 +10,7 @@
 }
 
 .news-header h1 {
-  font-size: 42px;
+  font-size: clamp(28px, 5vw, 42px);
   font-weight: 700;
   letter-spacing: 2px;
   margin-bottom: 10px;
@@ -23,7 +23,7 @@
 
 .news-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
   gap: 24px;
 }
 
@@ -44,11 +44,14 @@
 }
 
 .news-image {
-  height: 240px;
+  position: relative;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
+  background: linear-gradient(135deg, #dce3db, #8b9b8d);
 }
 
 .news-image img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -87,4 +90,30 @@
   text-align: center;
   padding: 80px;
   font-size: 18px;
+}
+
+.news-error,
+.news-empty {
+  margin: 0 0 24px;
+  padding: 18px;
+  border-radius: 12px;
+  background: #f5f4ef;
+  color: #656a62;
+  text-align: center;
+}
+
+.news-error {
+  color: #9c3d36;
+}
+
+.news-image-placeholder {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #dce3db, #8b9b8d);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
 }

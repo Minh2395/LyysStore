@@ -1,119 +1,104 @@
 "use client";
 
-import React from "react";
-import {
-  Button,
-  Col,
-  Divider,
-  Form,
-  Input,
-  message,
-  notification,
-  Row,
-} from "antd";
-import { ArrowLeftOutlined } from "@ant-design/icons";
+import { useState } from "react";
+import { Button, Form, Input, notification } from "antd";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { sendRequest } from "@/utils/api";
-import { useRouter, useParams } from "next/navigation";
-
-// ======================
-// TYPES
-// ======================
-
-interface IBackendRes<T> {
-  data?: T;
-  message?: string;
-}
+import AuthFlowLayout from "./auth-flow-layout";
+import "../../static/css/auth/auth-flow.css";
 
 interface VerifyProps {
   id: string;
 }
 
-const Verify = ({ id }: VerifyProps) => {
+interface VerifyResponse {
+  data?: { message?: string };
+  message?: string | string[];
+}
+
+export default function Verify({ id }: VerifyProps) {
   const router = useRouter();
+  const [loading, setLoading] = useState(false);
 
   const onFinish = async (values: { code: string }) => {
+    setLoading(true);
     try {
-      const res = await sendRequest<IBackendRes<any>>({
+      const response = await sendRequest<VerifyResponse>({
         url: `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/v1/auth/check-code`,
         method: "POST",
-        body: {
-          _id: id,
-          code: values.code,
-        },
+        body: { _id: id, code: values.code.trim() },
       });
 
-      if (res?.data) {
-        message.success("Kích hoạt tài khoản thành công!");
-        router.push("/auth/login");
-      } else {
-        notification.error({
-          message: "Verify error",
-          description: Array.isArray(res?.message)
-            ? res.message.join(", ")
-            : res?.message || "Invalid verification code",
+      if (response.data) {
+        notification.success({
+          message: "Xác minh thành công",
+          description: "Tài khoản của bạn đã sẵn sàng.",
         });
+        router.push("/auth/login");
+        return;
       }
-    } catch (err: any) {
+
       notification.error({
-        message: "System error",
-        description: err?.message || "Something went wrong",
+        message: "Mã xác minh chưa hợp lệ",
+        description: Array.isArray(response.message)
+          ? response.message.join(", ")
+          : response.message || "Vui lòng kiểm tra lại mã trong email.",
       });
+    } catch (error) {
+      notification.error({
+        message: "Không thể xác minh",
+        description:
+          error instanceof Error ? error.message : "Vui lòng thử lại sau.",
+      });
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <Row justify="center" style={{ marginTop: 30 }}>
-      <Col xs={24} md={16} lg={8}>
-        <fieldset
-          style={{
-            padding: 15,
-            margin: 5,
-            border: "1px solid #ccc",
-            borderRadius: 5,
-          }}
+    <AuthFlowLayout
+      eyebrow="Bảo mật tài khoản"
+      title="Xác minh email"
+      description="Nhập mã đã được gửi đến email bạn dùng khi đăng ký."
+    >
+      <div className="auth-flow-steps">
+        <span className="auth-flow-step-active">01</span>
+        <span className="auth-flow-step-line" />
+        <span>02 · Xác minh</span>
+        <span className="auth-flow-step-line" />
+        <span>03 · Hoàn tất</span>
+      </div>
+      <Form
+        layout="vertical"
+        onFinish={onFinish}
+        className="auth-flow-form"
+        requiredMark={false}
+      >
+        <Form.Item
+          label="Mã xác minh"
+          name="code"
+          rules={[{ required: true, message: "Vui lòng nhập mã trong email." }]}
         >
-          <legend>Kích hoạt tài khoản</legend>
-
-          <Form onFinish={onFinish} layout="vertical">
-            <Form.Item name="_id" initialValue={id} hidden>
-              <Input />
-            </Form.Item>
-
-            <div>
-              Mã code đã được gửi tới email đăng ký, vui lòng kiểm tra email!
-            </div>
-
-            <Divider />
-
-            <Form.Item
-              label="Code"
-              name="code"
-              rules={[{ required: true, message: "Please input your code!" }]}
-            >
-              <Input />
-            </Form.Item>
-
-            <Form.Item>
-              <Button type="primary" htmlType="submit">
-                Submit
-              </Button>
-            </Form.Item>
-          </Form>
-
-          <Link href="/">
-            <ArrowLeftOutlined /> Quay lại trang chủ
-          </Link>
-
-          <Divider />
-
-          <div style={{ textAlign: "center" }}>
-            Đã có tài khoản? <Link href="/auth/login">Đăng nhập</Link>
-          </div>
-        </fieldset>
-      </Col>
-    </Row>
+          <Input
+            autoComplete="one-time-code"
+            placeholder="Nhập mã xác minh"
+            size="large"
+          />
+        </Form.Item>
+        <Button
+          type="primary"
+          htmlType="submit"
+          block
+          loading={loading}
+          className="auth-flow-submit"
+        >
+          Xác minh tài khoản
+        </Button>
+      </Form>
+      <p className="auth-flow-footer">
+        Đã xác minh rồi? <Link href="/auth/login">Đăng nhập</Link>
+      </p>
+    </AuthFlowLayout>
   );
-};
-
-export default Verify;
+}
