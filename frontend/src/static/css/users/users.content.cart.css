@@ -466,6 +466,11 @@
 }
 
 @media (max-width: 768px) {
+  .cart-quantity button {
+    width: 44px;
+    height: 44px;
+  }
+
   .checkout-btn {
     height: 48px;
     font-size: 15px;

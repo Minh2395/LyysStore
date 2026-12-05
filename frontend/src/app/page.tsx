@@ -1,5 +1,8 @@
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
+import { privatePageMetadata } from "@/utils/seo";
+
+export const metadata = privatePageMetadata("Trang chủ");
 
 export default async function Home() {
   const session = await auth();

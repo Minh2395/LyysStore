@@ -1,12 +1,23 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Req, UseGuards } from '@nestjs/common';
-import { OrdersService } from './orders.service';
-import { CreateOrderDto } from './dto/create-order.dto';
-import { UpdateOrderDto } from './dto/update-order.dto';
-import { CheckoutOrderDto } from './dto/checkout-order.dto';
-import { RolesGuard } from '../../auth/passport/roles.guard';
-import { Roles } from '../../decorator/customize';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import { UserRole } from '../../database/entities';
+import { Roles } from '../../decorator/customize';
 import { JwtAuthGuard } from '../../auth/passport/jwt-auth.guard';
+import { RolesGuard } from '../../auth/passport/roles.guard';
+import { CheckoutOrderDto } from './dto/checkout-order.dto';
+import { ListOrdersQueryDto } from './dto/list-orders-query.dto';
+import { UpdateOrderDto } from './dto/update-order.dto';
+import { OrdersService } from './orders.service';
 
 @Controller('orders')
 export class OrdersController {
@@ -15,29 +26,35 @@ export class OrdersController {
   @Post()
   @UseGuards(RolesGuard)
   @Roles(UserRole.USER)
-  create(@Body() dto: CheckoutOrderDto, @Req() req: any) {
+  create(@Body() dto: CheckoutOrderDto, @Req() req: { user: { _id: string } }) {
     return this.ordersService.checkout(dto, req.user._id);
   }
 
   @Get()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN, UserRole.STAFF)
-  findAll() {
-    return this.ordersService.findAll();
+  findAll(@Query() query: ListOrdersQueryDto) {
+    return this.ordersService.findAll(query);
   }
 
   @Get(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.STAFF)
   findOne(@Param('id') id: string) {
-    return this.ordersService.findOne(+id);
+    return this.ordersService.findOne(id);
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateOrderDto: UpdateOrderDto) {
-    return this.ordersService.update(+id, updateOrderDto);
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.STAFF)
+  update(@Param('id') id: string, @Body() dto: UpdateOrderDto) {
+    return this.ordersService.update(id, dto);
   }
 
   @Delete(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.STAFF)
   remove(@Param('id') id: string) {
-    return this.ordersService.remove(+id);
+    return this.ordersService.remove(id);
   }
 }

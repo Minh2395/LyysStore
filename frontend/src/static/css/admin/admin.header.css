@@ -4,12 +4,13 @@
 
 .admin-header {
   position: sticky;
-  top: 0;
+  top: env(safe-area-inset-top);
 
-  height: 64px;
-  line-height: 64px;
+  min-height: 64px;
+  line-height: normal;
 
-  padding: 0 20px !important;
+  padding: env(safe-area-inset-top) max(20px, env(safe-area-inset-right)) 0
+    max(20px, env(safe-area-inset-left)) !important;
 
   display: flex;
   justify-content: space-between;
@@ -76,10 +77,22 @@
 
 @media (max-width: 768px) {
   .admin-header {
-    padding: 0 12px !important;
+    padding-right: max(12px, env(safe-area-inset-right)) !important;
+    padding-left: max(12px, env(safe-area-inset-left)) !important;
   }
 
   .admin-header__username {
     max-width: 120px;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-header__trigger {
+    width: 44px !important;
+    height: 44px !important;
+  }
+
+  .admin-header__username {
+    max-width: min(120px, 35vw);
   }
 }

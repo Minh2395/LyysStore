@@ -24,7 +24,8 @@
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "seed:categories": "node -r ts-node/register scripts/seed-categories.ts",
     "seed:products": "node -r ts-node/register scripts/seed-products.ts",
-    "seed:stores": "node -r ts-node/register scripts/seed-stores.ts"
+    "seed:stores": "node -r ts-node/register scripts/seed-stores.ts",
+    "seed:about-media": "node -r ts-node/register src/database/seed-about-media.ts"
   },
   "dependencies": {
     "@nestjs-modules/mailer": "2.3.4",

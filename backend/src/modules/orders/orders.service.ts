@@ -24,9 +24,12 @@ import {
   Product,
   User,
 } from '../../database/entities';
-import { CreateOrderDto } from './dto/create-order.dto';
 import { UpdateOrderDto } from './dto/update-order.dto';
 import { CheckoutOrderDto } from './dto/checkout-order.dto';
+import {
+  ListOrdersQueryDto,
+  OrderManagementGroup,
+} from './dto/list-orders-query.dto';
 
 @Injectable()
 export class OrdersService {
@@ -270,25 +273,58 @@ export class OrdersService {
     }
   }
 
-  create(createOrderDto: CreateOrderDto) {
-    return 'This action adds a new order';
+  findAll(filters: ListOrdersQueryDto = {}) {
+    const query = this.dataSource
+      .getRepository(Order)
+      .createQueryBuilder('orders')
+      .orderBy('orders.createdAt', 'DESC');
+
+    if (filters.group === OrderManagementGroup.ACTIVE) {
+      query.andWhere('orders.status IN (:...statuses)', {
+        statuses: [OrderStatus.PENDING, OrderStatus.CONFIRMED, OrderStatus.PROCESSING],
+      });
+    } else if (filters.group === OrderManagementGroup.CLOSED) {
+      query.andWhere('orders.status IN (:...statuses)', {
+        statuses: [OrderStatus.COMPLETED, OrderStatus.CANCELLED],
+      });
+    }
+
+    if (filters.status) {
+      query.andWhere('orders.status = :status', { status: filters.status });
+    }
+    if (filters.payment_status) {
+      query.andWhere('orders.payment_status = :paymentStatus', {
+        paymentStatus: filters.payment_status,
+      });
+    }
+    if (filters.shipping_status) {
+      query.andWhere('orders.shipping_status = :shippingStatus', {
+        shippingStatus: filters.shipping_status,
+      });
+    }
+    if (filters.search?.trim()) {
+      const search = `%${filters.search.trim()}%`;
+      query.andWhere(
+        '(orders.order_code LIKE :search OR orders.user_id LIKE :search)',
+        { search },
+      );
+    }
+    return query.getMany();
   }
 
-  findAll() {
-    return this.dataSource.getRepository(Order).find({
-      order: { createdAt: 'DESC' },
-    });
+  async findOne(id: string) {
+    const order = await this.dataSource.getRepository(Order).findOneBy({ _id: id });
+    if (!order) throw new NotFoundException('Order not found');
+    return order;
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} order`;
+  async update(id: string, updateOrderDto: UpdateOrderDto) {
+    const order = await this.findOne(id);
+    Object.assign(order, updateOrderDto);
+    return this.dataSource.getRepository(Order).save(order);
   }
 
-  update(id: number, updateOrderDto: UpdateOrderDto) {
-    return `This action updates a #${id} order`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} order`;
+  remove(id: string) {
+    return this.update(id, { status: OrderStatus.CANCELLED });
   }
 }

@@ -3,6 +3,7 @@
 /node_modules
 /build
 /scripts/
+/sql/
 
 # Ignore files uploaded directly into uploads/, but keep existing asset folders
 /uploads/*
@@ -10,6 +11,7 @@
 !/uploads/logos/
 !/uploads/products/
 !/uploads/stores/
+!/uploads/about/
 
 # Logs
 logs

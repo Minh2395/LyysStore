@@ -5,17 +5,24 @@
 .admin-content {
   background: transparent;
   overflow-x: hidden;
+  min-width: 0;
 }
 
 .admin-content__wrapper {
   padding: 24px;
   min-height: calc(100vh - 180px);
+  min-height: calc(100dvh - 180px);
 
   display: flex;
   flex-direction: column;
   gap: 24px;
 
   animation: adminFadeIn 0.3s ease;
+}
+
+.admin-content .ant-table-wrapper {
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 /* ==========================================================================
@@ -42,6 +49,7 @@
   .admin-content__wrapper {
     padding: 20px;
     min-height: calc(100vh - 170px);
+    min-height: calc(100dvh - 170px);
   }
 }
 
@@ -50,12 +58,21 @@
     padding: 16px;
     gap: 16px;
     min-height: calc(100vh - 160px);
+    min-height: calc(100dvh - 160px);
   }
 }
 
 @media (max-width: 576px) {
   .admin-content__wrapper {
     padding: 12px;
+  }
+
+  .admin-content .ant-table-wrapper {
+    overflow-x: auto;
+  }
+
+  .admin-layout .ant-layout-footer {
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
   }
 }
 

@@ -1,7 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Store } from '../../database/entities';
+import { Store, StoreLocationType } from '../../database/entities';
 import { CreateStoreDto } from './dto/create-store.dto';
 import { UpdateStoreDto } from './dto/update-store.dto';
 
@@ -13,8 +13,15 @@ export class StoresService {
   ) {}
 
   // CREATE STORE
-  async create(createStoreDto: CreateStoreDto) {
-    const store = this.storeRepository.create(createStoreDto);
+  async create(createStoreDto: CreateStoreDto, ownerId: string) {
+    const store = this.storeRepository.create({
+      ...createStoreDto,
+      owner_id: ownerId,
+      location_type: createStoreDto.location_type ?? StoreLocationType.STORE,
+      parent_store_id: createStoreDto.parent_store_id ?? null,
+      operating_hours: createStoreDto.operating_hours ?? null,
+      is_active: createStoreDto.is_active ?? true,
+    });
     return this.storeRepository.save(store);
   }
 
@@ -26,19 +33,26 @@ export class StoresService {
     });
   }
 
-  // GET ONE STORE
-  async findOne(id: string) {
-    return this.storeRepository.findOneBy({ _id: id });
+  async findAllForAdmin() {
+    return this.storeRepository.find({
+      order: { location_type: 'ASC', name: 'ASC' },
+    });
   }
 
-  // UPDATE STORE
+  async findOne(id: string) {
+    const store = await this.storeRepository.findOneBy({ _id: id });
+    if (!store) throw new NotFoundException('Store not found');
+    return store;
+  }
+
   async update(id: string, updateStoreDto: UpdateStoreDto) {
+    await this.findOne(id);
     await this.storeRepository.update({ _id: id }, updateStoreDto);
     return this.findOne(id);
   }
 
-  // SOFT DELETE STORE
   async remove(id: string) {
+    await this.findOne(id);
     await this.storeRepository.update({ _id: id }, { is_active: false });
     return this.findOne(id);
   }

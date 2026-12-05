@@ -16,12 +16,15 @@ import {
   AppstoreAddOutlined,
   CommentOutlined,
   SettingOutlined,
+  LoginOutlined,
+  LogoutOutlined,
 } from "@ant-design/icons";
 
 import { useAdminContext } from "@/library/admin.context";
 import type { MenuProps } from "antd";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import "../../../static/css/admin/admin.sidebar.css";
 
 const { Sider } = Layout;
@@ -29,21 +32,31 @@ const { Sider } = Layout;
 type MenuItem = Required<MenuProps>["items"][number];
 
 const AdminSideBar = () => {
-  const { collapseMenu } = useAdminContext();
+  const { collapseMenu, isMobile, setCollapseMenu } = useAdminContext();
   const pathname = usePathname();
+  const previousPathname = useRef(pathname);
+
+  useEffect(() => {
+    if (previousPathname.current === pathname) return;
+    previousPathname.current = pathname;
+    if (isMobile) setCollapseMenu(false);
+  }, [isMobile, pathname, setCollapseMenu]);
 
   // ===== ACTIVE ROUTE HANDLER (scalable)
   const getSelectedKey = () => {
     if (pathname.startsWith("/dashboard/users")) return ["users"];
     if (pathname.startsWith("/dashboard/categories")) return ["categories"];
     if (pathname.startsWith("/dashboard/products")) return ["products"];
+    if (pathname.startsWith("/dashboard/stock-in")) return ["stock-in"];
+    if (pathname.startsWith("/dashboard/stock-out")) return ["stock-out"];
     if (pathname.startsWith("/dashboard/coupons")) return ["coupons"];
     if (pathname.startsWith("/dashboard/pages")) return ["pages"];
     if (pathname.startsWith("/dashboard/reviews")) return ["reviews"];
     if (pathname.startsWith("/dashboard/invoices")) return ["invoices"];
     if (pathname.startsWith("/dashboard/settings")) return ["settings"];
-    if (pathname.startsWith("/dashboard/orders")) return ["orders"];
-    if (pathname.startsWith("/dashboard/branches")) return ["branches"];
+    if (pathname.startsWith("/dashboard/orders/closed")) return ["orders-closed"];
+    if (pathname.startsWith("/dashboard/orders")) return ["orders-active"];
+    if (pathname.startsWith("/dashboard/stores")) return ["stores"];
     if (pathname.startsWith("/dashboard/media")) return ["media"];
     if (pathname.startsWith("/dashboard/analytics/sales")) return ["analytics-sales"];
     if (pathname.startsWith("/dashboard/analytics/products")) return ["analytics-products"];
@@ -86,6 +99,16 @@ const AdminSideBar = () => {
           icon: <TagsOutlined />,
         },
         {
+          key: "stock-in",
+          label: <Link href="/dashboard/stock-in">Nhập kho (Stock In)</Link>,
+          icon: <LoginOutlined />,
+        },
+        {
+          key: "stock-out",
+          label: <Link href="/dashboard/stock-out">Xuất kho (Stock Out)</Link>,
+          icon: <LogoutOutlined />,
+        },
+        {
           key: "coupons",
           label: <Link href="/dashboard/coupons">Mã giảm giá</Link>,
           icon: <TagsOutlined />,
@@ -106,27 +129,26 @@ const AdminSideBar = () => {
           icon: <FileTextOutlined />,
         },
 
-        // ORDERS (theo user)
+        // ORDERS
         {
           key: "orders",
           label: "Đơn hàng",
           icon: <ShopOutlined />,
           children: [
             {
-              key: "orders-list",
-              label: <Link href="/dashboard/orders">Tất cả đơn hàng</Link>,
+              key: "orders-active",
+              label: <Link href="/dashboard/orders">Đơn đang xử lý</Link>,
             },
             {
-              key: "orders-by-user",
-              label: <Link href="/dashboard/orders/user">Theo người dùng</Link>,
+              key: "orders-closed",
+              label: <Link href="/dashboard/orders/closed">Hoàn tất và đã hủy</Link>,
             },
           ],
         },
 
-        // BRANCHES / STORES
         {
-          key: "branches",
-          label: <Link href="/dashboard/branches">Cửa hàng</Link>,
+          key: "stores",
+          label: <Link href="/dashboard/stores">Cửa hàng và kho</Link>,
           icon: <BankOutlined />,
         },
 
@@ -170,7 +192,11 @@ const AdminSideBar = () => {
   ];
 
   return (
-    <Sider className="admin-sidebar" collapsed={collapseMenu} width={260}>
+    <Sider
+      className="admin-sidebar"
+      collapsed={collapseMenu && !isMobile}
+      width={260}
+    >
       <Menu mode="inline" selectedKeys={getSelectedKey()} items={items} />
     </Sider>
   );

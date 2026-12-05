@@ -6,22 +6,27 @@ import Link from "next/link";
 
 import "@/static/css/users/users.content.about.css";
 
+const aboutImage = (filename: string) => {
+  const backend = process.env.NEXT_PUBLIC_BACKEND_URL?.replace(/\/+$/, "");
+  return `${backend || ""}/uploads/about/${filename}`;
+};
+
 const customers = [
   {
     name: "Trâm Anh",
-    image: "/images/customers/customer1.jpg",
+    image: aboutImage("about6_TramAnh.png"),
   },
   {
     name: "Nguyễn Minh",
-    image: "/images/customers/customer2.jpg",
+    image: aboutImage("about8_NguyenMinh.jpg"),
   },
   {
     name: "Hoàng Nam",
-    image: "/images/customers/customer3.jpg",
+    image: aboutImage("about4_HoangNam.jpg"),
   },
   {
     name: "Khánh Linh",
-    image: "/images/customers/customer4.jpg",
+    image: aboutImage("about5_KhanhLinh.jpg"),
   },
 ];
 
@@ -42,22 +47,30 @@ export default function UsersContentAbout() {
 
   return (
     <div className="about-container">
+      <h1 className="about-page-title">Về LYYS Store</h1>
       {/* THANK YOU */}
       <section className="about-row">
         <div className="about-images">
-          <Image
-            src="/images/about/about-1.jpg"
-            alt=""
-            width={280}
-            height={380}
-          />
-
-          <Image
-            src="/images/about/about-2.jpg"
-            alt=""
-            width={280}
-            height={380}
-          />
+          <div className="about-image-frame">
+            <Image
+              src={aboutImage("about1.jpg")}
+              alt="Khách hàng lựa chọn LYYS Store"
+              width={280}
+              height={380}
+              unoptimized
+              sizes="(max-width: 768px) 46vw, (max-width: 992px) 320px, 22vw"
+            />
+          </div>
+          <div className="about-image-frame">
+            <Image
+              src={aboutImage("about2.jpg")}
+              alt="Không gian và sản phẩm tại LYYS Store"
+              width={280}
+              height={380}
+              unoptimized
+              sizes="(max-width: 768px) 46vw, (max-width: 992px) 320px, 22vw"
+            />
+          </div>
         </div>
 
         <div className="about-content">
@@ -117,10 +130,11 @@ export default function UsersContentAbout() {
 
         <div className="store-image">
           <Image
-            src="/images/about/store.jpg"
-            alt=""
+            src={aboutImage("about3.jpg")}
+            alt="Cửa hàng kính mắt LYYS"
             width={700}
             height={450}
+            unoptimized
           />
         </div>
       </section>
@@ -204,27 +218,30 @@ export default function UsersContentAbout() {
           <div className="side-image">
             <Image
               src={customers[prev].image}
-              alt=""
+              alt={`Khách hàng ${customers[prev].name}`}
               width={200}
               height={300}
+              unoptimized
             />
           </div>
 
           <div className="main-image">
             <Image
               src={customers[current].image}
-              alt=""
+              alt={`Khách hàng ${customers[current].name}`}
               width={500}
               height={500}
+              unoptimized
             />
           </div>
 
           <div className="side-image">
             <Image
               src={customers[next].image}
-              alt=""
+              alt={`Khách hàng ${customers[next].name}`}
               width={200}
               height={300}
+              unoptimized
             />
           </div>
         </div>

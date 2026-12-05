@@ -688,6 +688,10 @@
   width: 90vw;
   max-width: 900px;
   height: 90vh;
+  height: 90dvh;
+  max-height: calc(
+    100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px
+  );
 }
 
 .zoom-content img {
