@@ -1,668 +1,346 @@
-# Lyys Store
+<div align="center">
+  <img src="backend/uploads/logos/logo.png" alt="Lyys Store — better look for you" width="460">
+  <p><strong>Better look for you.</strong></p>
+  <p>Full-stack eyewear storefront and store-management platform.</p>
+</div>
 
 <div align="center">
 
-![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)
-![NestJS](https://img.shields.io/badge/NestJS-11-E0234E?logo=nestjs)
-![MySQL](https://img.shields.io/badge/MySQL-8.4-4479A1?logo=mysql)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript)
-![Ant Design](https://img.shields.io/badge/Ant%20Design-5-0170FE?logo=ant-design)
-![NextAuth](https://img.shields.io/badge/Auth-NextAuth.js-000000)
-![License](https://img.shields.io/badge/license-MIT-blue)
-
-**A modern full-stack e-commerce platform built with Next.js, NestJS, MySQL, and TypeScript.**
+[![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19-149ECA?logo=react)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![NestJS](https://img.shields.io/badge/NestJS-11-E0234E?logo=nestjs)](https://nestjs.com/)
+[![MySQL](https://img.shields.io/badge/MySQL-8.4-4479A1?logo=mysql&logoColor=white)](https://www.mysql.com/)
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 
 </div>
 
----
+## Contents
 
-# Table of Contents
+- [Project overview](#project-overview)
+- [Features](#features)
+- [Technology](#technology)
+- [Repository structure](#repository-structure)
+- [Local setup](#local-setup)
+- [Database setup](#database-setup)
+- [Run and validate](#run-and-validate)
+- [Production notes](#production-notes)
+- [License](#license)
 
-- Overview
-- Features
-- Tech Stack
-- Architecture
-- Project Structure
-- Screenshots
-- Installation
-- Environment Variables
-- Running the Project
-- Build for Production
-- Deployment
-- Authentication
-- File Upload System
-- Database Schema
-- API Modules
-- Frontend Features
-- Future Improvements
-- Contributing
-- License
+## Project overview
 
----
+Lyys Store is an eyewear e-commerce application with a customer storefront and
+an administrative dashboard. It is organized as two applications:
 
-# Overview
+- **Frontend:** Next.js App Router, React, and TypeScript.
+- **Backend:** NestJS REST API, using TypeORM with MySQL.
+- **Database:** MySQL stores application data; SQL views, triggers, and stored
+  procedures support page-route management and inventory operations.
 
-Lyys Store is a full-stack e-commerce application designed with scalability, maintainability, and modern development practices in mind.
+The backend API uses the `/api/v1` prefix and serves uploaded media under
+`/uploads`. The repository's Docker Compose file starts **MySQL only**; the
+frontend and API are run separately during local development.
 
-The project consists of two independent applications:
+## Features
 
-- **Frontend** built with Next.js 16 (App Router)
-- **Backend** built with NestJS 11
-- **MySQL** as the database, accessed through TypeORM
-- **NextAuth.js** for authentication
-- **Ant Design** for the administration dashboard
+### Storefront and accounts
 
-The application provides both a customer-facing storefront and a powerful administration system for managing products, users, categories, uploads, and orders.
+- Browse eyewear, product categories, material/shape groupings, and collections.
+- Product details include variants, stock information, reviews, and related
+  products.
+- Cart, coupon validation, checkout, invoices, and optional payment hand-off
+  settings.
+- A persistent wishlist with square (1:1) product image cards.
+- Responsive home, product, cart, checkout, profile, order, store, policy, and
+  informational pages.
+- Login, registration, account verification, forgot-password, and password
+  change views.
+- Credentials login plus optional Google and Facebook OAuth. Social providers
+  are enabled when their frontend client ID and secret are configured.
 
----
+### Blog and news
 
-# Features
+- A Lyys Store blog with an index, category filters, search, and static article
+  pages.
+- A news page backed by a configurable RSS feed (`NEWS_RSS_URL`). The API parses
+  feed items and image metadata and returns recent articles.
 
-## Customer
+### Admin dashboard
 
-- User Registration
-- Login / Logout
-- Google Login
-- Facebook Login
-- Product Browsing
-- Product Details
-- Shopping Cart
-- Quantity Management
-- Search Products
-- Product Categories
-- Responsive UI
-- Persistent Cart
-- Session Authentication
+- Manage products, variants, categories, users, coupons, reviews, invoices,
+  uploads, and analytics.
+- Manage application page routes and access policies through the MySQL
+  `page_routes` registry.
+- Associate active images with page/slot placements in
+  `page_image_placements`, and manage uploaded media from the dashboard.
+- Separate order queues for active orders and completed/cancelled orders.
+- Manage stores, branches, and warehouses.
+- Record Stock In and Stock Out, import batches from Excel, and review inventory
+  charts backed by SQL views.
+- MySQL triggers and batch procedures enforce inventory rules, including a
+  minimum remaining stock of **5 units** for stock-out operations.
 
----
+## Technology
 
-## Admin Dashboard
+Badges below describe the principal runtime stack. The package manifests list
+the full dependency versions.
 
-- Dashboard
-- User Management
-- Role Management
-- Permission Management
-- Product Management
-- Category Management
-- Upload Management
-- Image Preview
-- Folder Upload
-- File Upload
-- Search
-- Filters
-- Pagination
-- CRUD Operations
+### Frontend
 
----
+[![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19-149ECA?logo=react)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Ant Design](https://img.shields.io/badge/Ant_Design-6-1677FF?logo=antdesign)](https://ant.design/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Auth.js](https://img.shields.io/badge/Auth.js-5-000000)](https://authjs.dev/)
 
-## Authentication
+The frontend also uses `@ant-design/icons`, `react-icons`, `@e965/xlsx` for
+spreadsheet handling, `animejs` for selected animations, and `query-string`.
+Styling is primarily component CSS, with Tailwind CSS/PostCSS available in the
+toolchain.
 
-Supports:
+### Backend
 
-- Credentials Login
-- Google OAuth
-- Facebook OAuth
-- JWT Session
-- Protected Routes
-- Role-based Authorization
+[![NestJS](https://img.shields.io/badge/NestJS-11-E0234E?logo=nestjs)](https://nestjs.com/)
+[![TypeORM](https://img.shields.io/badge/TypeORM-0.3-E83524)](https://typeorm.io/)
+[![Passport](https://img.shields.io/badge/Passport.js-Auth-34E27A?logo=passport)](https://www.passportjs.org/)
+[![JWT](https://img.shields.io/badge/JWT-Tokens-000000?logo=jsonwebtokens)](https://jwt.io/)
 
----
+Other backend libraries include `mysql2`, `class-validator`,
+`class-transformer`, `bcrypt`, Multer, Nest mailer/Nodemailer, `dayjs`,
+`api-query-params`, RxJS, and `uuid`.
 
-## Upload System
+### Database and SQL
 
-Advanced upload manager including:
+[![MySQL](https://img.shields.io/badge/MySQL-8.4-4479A1?logo=mysql&logoColor=white)](https://www.mysql.com/)
+[![SQL](https://img.shields.io/badge/SQL-Views%20%7C%20Triggers%20%7C%20Procedures-4479A1)](backend/sql/)
 
-- Upload Images
-- Upload Files
-- Upload Entire Folder
-- Image Preview
-- Product Image Assignment
-- File Search
-- Entity Filter
-- Folder Tree
-- Toolbar Actions
-- Delete Files
-- Upload Progress
+TypeORM maps the application entities to MySQL. The SQL scripts add route and
+media-placement schema, seed routes, define inventory views, and install the
+database-side triggers and batch procedures. MySQL Workbench is a convenient
+client for applying and inspecting these scripts.
 
----
+> **Database note:** MySQL is the active application database. The backend
+> example environment still contains a legacy `MONGODB_URI` placeholder for
+> migration compatibility; the current backend does not use Mongoose or MongoDB
+> for application persistence.
 
-# Tech Stack
+### DevOps and quality tools
 
-## Frontend
+[![Node.js](https://img.shields.io/badge/Node.js-20.9%2B-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
+[![ESLint](https://img.shields.io/badge/ESLint-9-4B32C3?logo=eslint&logoColor=white)](https://eslint.org/)
+[![Jest](https://img.shields.io/badge/Jest-30-C21325?logo=jest&logoColor=white)](https://jestjs.io/)
 
-- Next.js 16
-- React
-- TypeScript
-- Ant Design
-- Axios
-- NextAuth.js
-- React Hook Form
-- React Context
-- SCSS
+The root `dev` script uses `concurrently` to run the frontend and backend
+development servers together.
 
----
+## Repository structure
 
-## Backend
-
-- NestJS
-- TypeScript
-- TypeORM
-- MySQL
-- JWT
-- Passport
-- Multer
-- Serve Static
-- Class Validator
-- Swagger
-
----
-
-## Database
-
-MySQL
-
-Tables include:
-
-- Users
-- Roles
-- Permissions
-- Products
-- Categories
-- Uploads
-- Carts
-- Orders
-
----
-
-# Architecture
-
-```
-                    Client
-                       │
-                       ▼
-              Next.js Frontend
-                       │
-          REST API (Axios)
-                       │
-                       ▼
-               NestJS Backend
-                       │
-                  TypeORM
-                       │
-                       ▼
-                   MySQL
-```
-
----
-
-# Project Structure
-
-```
-lyys-store/
-
-├── frontend/
-│
-├── src/
-│   ├── app/
-│   ├── components/
-│   ├── layouts/
-│   ├── contexts/
-│   ├── hooks/
-│   ├── services/
-│   ├── styles/
-│   └── utils/
-│
+```text
+LyysStore/
 ├── backend/
-│
-├── src/
-│   ├── auth/
-│   ├── users/
-│   ├── roles/
-│   ├── permissions/
-│   ├── products/
-│   ├── categories/
-│   ├── uploads/
-│   ├── carts/
-│   ├── orders/
-│   ├── database/
-│   └── common/
-│
+│   ├── src/
+│   │   ├── auth/                 # Credentials, JWT, and OAuth integration
+│   │   ├── database/             # TypeORM entities and seed helpers
+│   │   ├── mail/                 # Email module and templates
+│   │   └── modules/              # Products, orders, inventory, pages, etc.
+│   ├── sql/                      # MySQL schema, views, triggers, procedures
+│   ├── scripts/                  # Category, product, and store seed scripts
+│   ├── test/                     # API end-to-end tests
+│   ├── uploads/                  # Served media, including the Lyys Store logo
+│   ├── Dockerfile
+│   ├── docker-compose.yml        # MySQL service only
+│   ├── .env.example
+│   └── package.json
+├── frontend/
+│   ├── public/                   # Public static assets
+│   ├── src/
+│   │   ├── app/                  # App Router pages and route groups
+│   │   ├── components/           # Storefront, auth, and admin UI
+│   │   ├── library/              # Shared React context/providers
+│   │   ├── static/css/           # Component and page styles
+│   │   ├── utils/                # API, actions, and SEO helpers
+│   │   └── types/
+│   ├── Dockerfile
+│   ├── .env.example
+│   └── package.json
+├── .github/                      # Repository workflows/configuration
+├── .vscode/                      # Workspace settings
+├── package.json                  # Root development command
+├── package-lock.json
+├── LICENSE.md
 └── README.md
 ```
 
----
+The storefront logo shown above is stored at
+[`backend/uploads/logos/logo.png`](backend/uploads/logos/logo.png). Uploaded
+backend media is served from the `/uploads` URL path.
 
-# Screenshots
+### MySQL scripts
 
-You can place screenshots here.
+Run the numbered scripts in this order against the application database:
 
+1. `backend/sql/01_tables.sql` — route and image-placement tables plus
+   repeatable schema additions required by page and inventory management.
+2. `backend/sql/02_seed_pages.sql` — migrate/seed application page routes.
+3. `backend/sql/03_views.sql` — inventory, transaction, and analytics views.
+4. `backend/sql/04_triggers.sql` — protected-route and inventory constraints.
+5. `backend/sql/05_procedures.sql` — atomic Stock In/Stock Out batch procedures.
+
+`backend/sql/001_page_image_placements.sql` is a standalone, single-purpose
+script for the image-placement table. `01_tables.sql` already creates that
+table, so do **not** run the standalone script as well when following the
+numbered sequence.
+
+## Local setup
+
+### Prerequisites
+
+- Node.js 20.9 or later and npm.
+- MySQL 8.x, or Docker Desktop with Docker Compose.
+- MySQL Workbench is recommended for the SQL scripts and database inspection.
+- Google/Facebook developer credentials only if you want to test those OAuth
+  providers.
+
+### 1. Clone and configure environment files
+
+```powershell
+git clone https://github.com/Minh2395/LyysStore.git
+Set-Location LyysStore
+Copy-Item backend\.env.example backend\.env
+Copy-Item frontend\.env.example frontend\.env.local
 ```
-docs/
 
-home.png
+Edit both copied files; keep them out of source control.
 
-product-details.png
+**Backend (`backend/.env`)**
 
-cart.png
+- Set `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD`, and
+  `MYSQL_DATABASE`.
+- Set `MYSQL_ROOT_PASSWORD` when using the supplied Compose service.
+- Keep `MYSQL_SYNCHRONIZE=true` for a local development database. Disable
+  synchronization in production and manage schema changes explicitly.
+- Set a unique `JWT_ACCESS_TOKEN_SECRET`.
+- Configure SMTP values (`SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `MAIL_USER`,
+  `MAIL_PASSWORD`) to send verification and invoice emails.
+- `NEWS_RSS_URL` configures the news feed.
 
-admin-dashboard.png
+**Frontend (`frontend/.env.local`)**
 
-upload-manager.png
-```
+- `NEXT_PUBLIC_BACKEND_URL` should point to the API, normally
+  `http://localhost:8080`.
+- Set a strong `AUTH_SECRET` and `AUTH_TRUST_HOST=true` for local Auth.js
+  development.
+- Fill in `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` and
+  `FACEBOOK_CLIENT_ID` / `FACEBOOK_CLIENT_SECRET` to enable those providers.
+- Set `NEXT_PUBLIC_SITE_URL` to the correct origin before deployment. Keep
+  `SEO_INDEXING_ENABLED=false` for local and preview environments.
+- VietQR, hosted MoMo, analytics, and search-engine verification values are
+  optional; see the example file for their names.
 
----
+`NEXT_PUBLIC_` values are embedded into the frontend build. Supply production
+values when building the frontend image or deployment.
 
-# Installation
+### 2. Install dependencies
 
-## Clone Repository
+Run these commands from the repository root:
 
-```bash
-git clone https://github.com/yourusername/lyys-store.git
-```
-
-```
-cd lyys-store
-```
-
----
-
-## Install Frontend
-
-```bash
-cd frontend
-
+```powershell
 npm install
+npm install --prefix frontend
+npm install --prefix backend
 ```
 
----
+### 3. Start MySQL
 
-## Install Backend
+To use the provided MySQL 8.4 container, run from `backend` after configuring
+`backend/.env`:
 
-```bash
-cd backend
-
-npm install
+```powershell
+Set-Location backend
+docker compose up -d
+Set-Location ..
 ```
 
----
+The Compose file publishes MySQL on `127.0.0.1:3307` and initializes the
+`lyys_store` database and user from the backend environment. Since the API runs
+on the host, set `MYSQL_PORT=3307` in `backend/.env` when using this container.
+For a locally installed MySQL server, use its configured port (commonly 3306)
+and create the database/user specified in the same environment file.
 
-# Environment Variables
+## Database setup
 
-## Backend
+The provided backend example enables TypeORM synchronization for local
+development. Start the API once after creating the database so TypeORM can
+create the entity tables; stop it before applying the SQL scripts. Then, in
+MySQL Workbench:
 
-Copy the example file, then replace the placeholders with your local MySQL,
-JWT, mail, and API credentials:
-
-```bash
-cd backend
-cp .env.example .env
+```powershell
+npm run start:dev --prefix backend
 ```
 
-For local MySQL, set `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`,
-`MYSQL_PASSWORD`, and `MYSQL_DATABASE` to match your MySQL Server/Workbench
-setup. Do not commit `.env` or use real credentials in `.env.example`.
+Wait for the API to connect and TypeORM to finish synchronizing, then stop it
+with `Ctrl+C`.
 
----
+1. Connect to the `lyys_store` database.
+2. Select it as the active schema.
+3. Run `01_tables.sql`, `02_seed_pages.sql`, `03_views.sql`, `04_triggers.sql`,
+   and `05_procedures.sql`, in that order. Use Workbench's script execution so
+   `DELIMITER` blocks are processed as complete scripts.
+4. Restart the API.
 
-## Frontend
+The numbered scripts rely on the base TypeORM tables already existing. For
+production, do not depend on `MYSQL_SYNCHRONIZE`; prepare the base schema and
+apply reviewed SQL/migrations as part of deployment.
 
-Copy the example file and add your own OAuth credentials if you use Google or
-Facebook sign-in:
+## Run and validate
 
-```bash
-cd frontend
-cp .env.example .env.local
-```
+### Run both apps together
 
-The frontend example uses `http://localhost:8080` for the local backend.
-`.env.local` is ignored by Git; keep OAuth secrets private.
+From the repository root:
 
----
-
-# Running the Project
-
-## Backend
-
-```bash
-docker compose -f docker-compose.yml up -d
-npm run start:dev
-```
-
-Run the command from the `backend` directory after adding MySQL values to `backend/.env`.
-`MYSQL_SYNCHRONIZE=true` creates and updates tables automatically for local development; use
-database migrations or an explicitly managed schema in production.
-
-Runs on
-
-```
-http://localhost:8080
-```
-
----
-
-## Frontend
-
-```bash
+```powershell
 npm run dev
 ```
 
-Runs on
+The root script launches the frontend and API in parallel. Alternatively, run
+each command in a separate terminal:
 
-```
-http://localhost:3000
-```
-
----
-
-# Build for Production
-
-Frontend
-
-```bash
-npm run build
+```powershell
+npm run start:dev --prefix backend
+npm run dev --prefix frontend
 ```
 
-```bash
-npm run start
+- Storefront: <http://localhost:3000>
+- API base: <http://localhost:8080/api/v1>
+- MySQL (Docker): `localhost:3307`
+
+### Useful checks
+
+```powershell
+npm --prefix frontend run lint
+npm --prefix frontend run build
+npm --prefix backend run build
+npm --prefix backend test
+npm --prefix backend run test:e2e
 ```
 
-Backend
-
-```bash
-npm run build
-```
-
-```bash
-npm run start:prod
-```
-
----
-
-# Deployment
-
-Frontend
-
-- Vercel
-- Render
-
-Backend
-
-- Render
-
-Database
-
-- MySQL
-
----
-
-# Authentication Flow
-
-```
-Login
-
-↓
-
-NextAuth
-
-↓
-
-JWT Session
-
-↓
-
-Protected Route
-
-↓
-
-REST API
-
-↓
-
-NestJS Guard
-
-↓
-
-MySQL
-```
-
----
-
-# File Upload System
-
-Supported Features
-
-- Image Upload
-- Multiple Upload
-- Folder Upload
-- Product Images
-- Preview Images
-- Search
-- Filter by Entity
-- Folder Tree
-- Delete
-- Pagination
-
-Upload directory
-
-```
-uploads/
-
-products/
-
-avatars/
-
-categories/
-```
-
----
-
-# Database Schema
-
-## User
-
-```
-_id
-email
-password
-name
-role
-avatar
-createdAt
-updatedAt
-```
-
----
-
-## Product
-
-```
-_id
-name
-slug
-description
-price
-stock
-category
-images
-createdAt
-updatedAt
-```
-
----
-
-## Category
-
-```
-_id
-name
-slug
-description
-```
-
----
-
-## Upload
-
-```
-_id
-filename
-originalName
-path
-url
-mimeType
-size
-entity
-createdBy
-createdAt
-```
-
----
-
-## Cart
-
-```
-_id
-user
-items
-totalPrice
-totalQuantity
-```
-
----
-
-# Backend Modules
-
-- Auth Module
-- User Module
-- Role Module
-- Permission Module
-- Product Module
-- Category Module
-- Upload Module
-- Cart Module
-- Order Module
-
----
-
-# Frontend Pages
-
-Public
-
-- Home
-- Products
-- Product Details
-- Categories
-- Login
-- Register
-- Cart
-
-Admin
-
-- Dashboard
-- Users
-- Roles
-- Permissions
-- Products
-- Categories
-- Uploads
-- Orders
-
----
-
-# API Features
-
-- RESTful API
-- JWT Authentication
-- Role Guards
-- Validation Pipe
-- DTO Validation
-- Pagination
-- Search
-- Filter
-- File Upload
-- Image Serving
-
----
-
-# Security
-
-- JWT Authentication
-- Password Hashing
-- Route Guards
-- Role-based Access Control
-- DTO Validation
-- Input Sanitization
-- Environment Variables
-
----
-
-# Performance
-
-- Server-side Rendering
-- Static Rendering
-- Image Optimization
-- Lazy Loading
-- Pagination
-- MySQL Indexing
-
----
-
-# Future Improvements
-
-- Wishlist
-- Product Reviews
-- Coupons
-- Online Payments
-- Order Tracking
-- Email Verification
-- Password Reset
-- Notification System
-- Inventory Analytics
-- Multi-language
-- Dark Mode
-- Docker Support
-- CI/CD Pipeline
-- Unit Testing
-- E2E Testing
-
----
-
-# Contributing
-
-Contributions are welcome.
-
-1. Fork the repository
-
-2. Create a new branch
-
-```bash
-git checkout -b feature/my-feature
-```
-
-3. Commit your changes
-
-```bash
-git commit -m "Add new feature"
-```
-
-4. Push to your branch
-
-```bash
-git push origin feature/my-feature
-```
-
-5. Open a Pull Request
-
----
-
-<div align="center">
-
-Made with ❤️ using
-
-Next.js • NestJS • MySQL • TypeScript
-
-</div>
+## Production notes
+
+- Build and run the frontend with `npm --prefix frontend run build` and
+  `npm --prefix frontend run start`.
+- Build and run the API with `npm --prefix backend run build` and
+  `npm --prefix backend run start:prod`.
+- The frontend and backend Dockerfiles are separate. The supplied
+  `backend/docker-compose.yml` provisions only MySQL; it does not start either
+  application.
+- Use a managed MySQL instance or a secured database deployment, keep secrets
+  out of images and Git, set `MYSQL_SYNCHRONIZE=false`, and apply schema changes
+  deliberately.
+- Configure the API's public origin and the frontend's canonical
+  `NEXT_PUBLIC_SITE_URL` before enabling SEO indexing.
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE.md).
+This project is distributed under the [MIT License](LICENSE.md).
