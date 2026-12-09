@@ -147,6 +147,7 @@ LyysStore/
 │   │   └── modules/              # Products, orders, inventory, pages, etc.
 │   ├── sql/                      # MySQL schema, views, triggers, procedures
 │   ├── scripts/                  # Category, product, and store seed scripts
+│   ├── lyysstore_backup.sql      # Full MySQL database snapshot
 │   ├── test/                     # API end-to-end tests
 │   ├── uploads/                  # Served media, including the Lyys Store logo
 │   ├── Dockerfile
@@ -271,10 +272,23 @@ and create the database/user specified in the same environment file.
 
 ## Database setup
 
+Choose one of these database setup options. Stop the API before importing SQL.
+
+### Restore the full database snapshot
+
+In MySQL Workbench, open and execute `backend/lyysstore_backup.sql`. This dump
+creates/restores the `lyys_store` database, including its tables, data, views,
+triggers, and procedures. It contains `DROP TABLE` statements and replaces
+existing table data, so use it only for a new database or one you intend to
+overwrite. The snapshot already includes the numbered SQL objects; do not run
+the numbered scripts afterward unless you are intentionally applying updates.
+After the restore completes, start the API again.
+
+### Build the schema from scratch
+
 The provided backend example enables TypeORM synchronization for local
 development. Start the API once after creating the database so TypeORM can
-create the entity tables; stop it before applying the SQL scripts. Then, in
-MySQL Workbench:
+create the entity tables; stop it before applying the SQL scripts:
 
 ```powershell
 npm run start:dev --prefix backend
