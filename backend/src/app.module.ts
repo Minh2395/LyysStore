@@ -59,6 +59,9 @@ import { MailModule } from './mail/mail.module';
         entities: DATABASE_ENTITIES,
         synchronize:
           configService.get<string>('MYSQL_SYNCHRONIZE', 'true') === 'true',
+        ssl: {
+          minVersion: 'TLSv1.2',
+        },
       }),
       inject: [ConfigService],
     }),
