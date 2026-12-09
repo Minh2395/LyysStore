@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
+  App,
   Button,
   DatePicker,
   Form,
@@ -14,7 +15,6 @@ import {
   Table,
   Tag,
   Typography,
-  message,
 } from "antd";
 import type { TableColumnsType } from "antd";
 import { useSession } from "next-auth/react";
@@ -77,6 +77,7 @@ type ImportRecord = {
   variant_id?: string;
   sku?: string;
   quantity: number;
+  cost_price?: number;
   supplier?: string;
   receiver?: string;
   sender?: string;
@@ -108,6 +109,7 @@ const headers = {
   variant_id: ["variant_id", "variant id", "mã biến thể"],
   sku: ["sku", "product sku", "mã sku", "mã sản phẩm"],
   quantity: ["quantity", "qty", "số lượng"],
+  cost_price: ["cost_price", "cost price", "giá nhập", "giá vốn"],
   supplier: ["supplier", "nhà cung cấp", "đơn vị cung cấp"],
   receiver: ["receiver", "consignee", "signee", "người ký nhận", "người nhận"],
   sender: ["sender", "người gửi", "người giao"],
@@ -208,6 +210,17 @@ function parseQuantity(value: unknown) {
   return parsed;
 }
 
+function parseCostPrice(value: unknown) {
+  const text = cellText(value);
+  if (!text) return undefined;
+  const normalized = /^\d{1,3}([.,]\d{3})+$/.test(text)
+    ? text.replace(/[.,]/g, "")
+    : text.replace(/\./g, "").replace(",", ".");
+  const parsed = Number(normalized);
+  if (!Number.isFinite(parsed) || parsed < 0) return undefined;
+  return parsed;
+}
+
 function parseReason(value: unknown) {
   const reason = normalizeHeader(cellText(value));
   if (!reason) return undefined;
@@ -215,9 +228,13 @@ function parseReason(value: unknown) {
     order: "ORDER",
     damaged: "DAMAGED",
     hanghong: "DAMAGED",
+    hanghuhong: "DAMAGED",
+    huhong: "DAMAGED",
+    hưhong: "DAMAGED",
     lost: "LOST",
     thatlac: "LOST",
     returnsupplier: "RETURN_SUPPLIER",
+    tranhacungcap: "RETURN_SUPPLIER",
     trasupplier: "RETURN_SUPPLIER",
     adjustment: "ADJUSTMENT",
     dieuchinh: "ADJUSTMENT",
@@ -251,6 +268,9 @@ function parseImportRows(
         parsed.push({
           ...(variantId ? { variant_id: variantId } : { sku }),
           quantity,
+          ...(parseCostPrice(readCell(row, "cost_price")) !== undefined
+            ? { cost_price: parseCostPrice(readCell(row, "cost_price")) }
+            : {}),
           supplier: cellText(readCell(row, "supplier")) || undefined,
           receiver: cellText(readCell(row, "receiver")) || undefined,
           sender: cellText(readCell(row, "sender")) || undefined,
@@ -377,6 +397,7 @@ export default function StockTransactions({
   movement: Movement;
 }) {
   const { data: session } = useSession();
+  const { message } = App.useApp();
   const [form] = Form.useForm<TransactionForm>();
   const fileRef = useRef<HTMLInputElement>(null);
   const [records, setRecords] = useState<Transaction[]>([]);
@@ -471,7 +492,7 @@ export default function StockTransactions({
       );
     }
     setLoading(false);
-  }, [endpoint, title, token]);
+  }, [endpoint, message, title, token]);
 
   useEffect(() => {
     let active = true;

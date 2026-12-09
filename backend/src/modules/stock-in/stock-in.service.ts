@@ -97,7 +97,8 @@ export class StockInService {
          FROM v_stock_in_transactions transaction_view
          JOIN JSON_TABLE(?, '$[*]' COLUMNS (
            requested_id CHAR(24) PATH '$'
-         )) requested ON requested.requested_id = transaction_view._id
+         )) requested ON requested.requested_id COLLATE utf8mb4_unicode_ci =
+                          transaction_view._id COLLATE utf8mb4_unicode_ci
         ORDER BY transaction_view.occurred_at DESC`,
       [JSON.stringify(ids)],
     );

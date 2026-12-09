@@ -23,6 +23,7 @@ interface Product {
 
 interface Feedback {
   name: string;
+  avatar: string;
   text: string;
   productName: string;
   price: number;
@@ -47,13 +48,15 @@ export default function UsersContent() {
 
   const feedbacks: Feedback[] = [
     {
-      name: "Nguyễn Văn A",
+      name: "Trâm Anh",
+      avatar: `${process.env.NEXT_PUBLIC_BACKEND_URL}/uploads/about/about6_TramAnh.png`,
       text: "Sản phẩm đẹp, giao hàng nhanh",
       productName: "ClubMaster",
       price: 200000,
     },
     {
-      name: "Trần Thị B",
+      name: "Nguyễn Minh",
+      avatar: `${process.env.NEXT_PUBLIC_BACKEND_URL}/uploads/about/about8_NguyenMinh.jpg`,
       text: "Kính nhẹ, đeo rất thoải mái",
       productName: "Titan",
       price: 350000,
@@ -207,6 +210,11 @@ export default function UsersContent() {
         </div>
 
         <div className="feedback-card">
+          <img
+            className="feedback-card__avatar"
+            src={feedbacks[feedbackIndex].avatar}
+            alt={`Ảnh khách hàng ${feedbacks[feedbackIndex].name}`}
+          />
           <h4>{feedbacks[feedbackIndex].name}</h4>
           <p>{feedbacks[feedbackIndex].text}</p>
 

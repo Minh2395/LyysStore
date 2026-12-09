@@ -229,6 +229,17 @@
   text-align: center;
 }
 
+.feedback-card__avatar {
+  display: block;
+  width: 128px;
+  height: 128px;
+  margin: 0 auto 20px;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.14);
+}
+
 .feedback-card h4 {
   font-size: 22px;
   margin-bottom: 15px;
@@ -410,6 +421,11 @@
 
   .feedback-card {
     padding: 25px;
+  }
+
+  .feedback-card__avatar {
+    width: 104px;
+    height: 104px;
   }
 
   .feedback-card p {
