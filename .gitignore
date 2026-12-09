@@ -1,6 +1,11 @@
 # dependencies
 node_modules/
 
+# CA Certificate
+certs/
+
+lyys_store_tidb.sql
+
 # build
 dist/
 .next/
